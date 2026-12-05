@@ -8,9 +8,9 @@ Aplikasi web otomatis untuk menganalisis dan memetakan tingkat hasil belajar sis
 ## 🚀 Fitur Utama
 1. **Userless Architecture**: Pengguna (Guru / Staf Sekolah) dapat langsung mengakses platform, mengunggah data, dan melihat dashboard visualisasi tanpa registrasi / login.
 2. **Kalkulasi Otomatis Nilai Akhir**:
-   $$\text{Nilai Akhir} = (30\% \times \text{Nilai Harian}) + (30\% \times \text{Nilai UTS}) + (40\% \times \text{Nilai UAS})$$
+   $$\text{Nilai Akhir} = (30\% \times \text{Nilai Harian}) + (30\% \times \text{Nilai STS}) + (40\% \times \text{Nilai ASAS})$$
 3. **Pilihan Ruang Fitur Komputasi**:
-   - **Matriks 3D**: `[Nilai Harian, Nilai UTS, Nilai UAS]` (Jarak Euclidean 3 Dimensi).
+   - **Matriks 3D**: `[Nilai Harian, Nilai STS, Nilai ASAS]` (Jarak Euclidean 3 Dimensi).
    - **1 Dimensi**: `[Nilai Akhir]`.
 4. **Evaluasi Presisi Silhouette Coefficient**:
    $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
@@ -22,7 +22,7 @@ Aplikasi web otomatis untuk menganalisis dan memetakan tingkat hasil belajar sis
    - Dashboard dapat dimuat secara instan saat pertama kali dibuka.
 6. **Visualisasi Interaktif**:
     - Donut Chart Proporsi Siswa per Klaster. *(Bar & Radar sebagian terintegrasi via dashboard)*
-    - Bar Chart Komparasi Centroid (Harian, UTS, UAS).
+    - Bar Chart Komparasi Centroid (Harian, STS, ASAS).
     - Scatter Plot Distribusi Nilai Akhir vs Skor Silhouette individual siswa (lengkap dengan penanda bintang kuning posisi Centroid).
 7. **Pencarian, Filter & Ekspor**:
    - Filter klaster (Tinggi, Sedang, Rendah).
@@ -52,8 +52,8 @@ Header kolom wajib pada baris pertama:
 | `kode_mapel` | Teks | Kode mata pelajaran (misal: MAT-01) |
 | `nama_mapel` | Teks | Nama mata pelajaran |
 | `nilai_harian` | Angka | Rentang nilai 0 - 100 |
-| `nilai_uts` | Angka | Rentang nilai 0 - 100 |
-| `nilai_uas` | Angka | Rentang nilai 0 - 100 |
+| `nilai_sts` | Angka | Rentang nilai 0 - 100 |
+| `nilai_asas` | Angka | Rentang nilai 0 - 100 |
 | `semester` | Angka | Semester (1 atau 2) |
 
 ---
@@ -79,8 +79,8 @@ CREATE TABLE IF NOT EXISTS nilai_akademik (
     siswa_id UUID NOT NULL REFERENCES siswa(id) ON DELETE CASCADE,
     mapel_id UUID NOT NULL REFERENCES mata_pelajaran(id) ON DELETE CASCADE,
     nilai_harian FLOAT NOT NULL DEFAULT 0 CHECK (nilai_harian BETWEEN 0 AND 100),
-    nilai_uts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uts BETWEEN 0 AND 100),
-    nilai_uas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uas BETWEEN 0 AND 100),
+    nilai_sts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_sts BETWEEN 0 AND 100),
+    nilai_asas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_asas BETWEEN 0 AND 100),
     nilai_akhir FLOAT NOT NULL DEFAULT 0 CHECK (nilai_akhir BETWEEN 0 AND 100),
     semester INT NOT NULL
 );

@@ -246,7 +246,7 @@ export default function UploadPage() {
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  Matriks 3D [H, UTS, UAS]
+                  Matriks 3D [H, STS, ASAS]
                 </button>
                 <button
                   type="button"
@@ -263,7 +263,7 @@ export default function UploadPage() {
               <p className="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
                 <Info className="w-3 h-3 text-slate-400 shrink-0" />
                 {mode === '3D'
-                  ? 'Jarak Euclidean pada ruang 3 dimensi nilai Harian, UTS, dan UAS.'
+                  ? 'Jarak Euclidean pada ruang 3 dimensi nilai Harian, STS, dan ASAS.'
                   : 'Klasterisasi linear berdasarkan satu nilai Nilai Akhir agregasi.'}
               </p>
             </div>

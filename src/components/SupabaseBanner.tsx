@@ -30,8 +30,8 @@ CREATE TABLE IF NOT EXISTS nilai_akademik (
     siswa_id UUID NOT NULL REFERENCES siswa(id) ON DELETE CASCADE,
     mapel_id UUID NOT NULL REFERENCES mata_pelajaran(id) ON DELETE CASCADE,
     nilai_harian FLOAT NOT NULL DEFAULT 0 CHECK (nilai_harian BETWEEN 0 AND 100),
-    nilai_uts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uts BETWEEN 0 AND 100),
-    nilai_uas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uas BETWEEN 0 AND 100),
+    nilai_sts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_sts BETWEEN 0 AND 100),
+    nilai_asas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_asas BETWEEN 0 AND 100),
     nilai_akhir FLOAT NOT NULL DEFAULT 0 CHECK (nilai_akhir BETWEEN 0 AND 100),
     semester INT NOT NULL
 );

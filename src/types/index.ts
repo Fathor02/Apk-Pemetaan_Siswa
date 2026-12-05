@@ -5,8 +5,8 @@ export interface RawNilaiRecord {
   kode_mapel: string;
   nama_mapel: string;
   nilai_harian: number;
-  nilai_uts: number;
-  nilai_uas: number;
+  nilai_sts: number;
+  nilai_asas: number;
   semester: number;
   nilai_akhir: number;
 }
@@ -16,8 +16,8 @@ export interface SiswaAggregated {
   nama_lengkap: string;
   kelas: string;
   nilai_harian_avg: number;
-  nilai_uts_avg: number;
-  nilai_uas_avg: number;
+  nilai_sts_avg: number;
+  nilai_asas_avg: number;
   nilai_akhir_avg: number;
   mapel_count: number;
   records: RawNilaiRecord[];
@@ -41,8 +41,8 @@ export interface StudentClustered {
   kelas: string;
   features: number[];
   nilai_harian: number;
-  nilai_uts: number;
-  nilai_uas: number;
+  nilai_sts: number;
+  nilai_asas: number;
   nilai_akhir: number;
   clusterIndex: number;
   clusterLabel: ClusterCategory;
@@ -53,7 +53,7 @@ export interface StudentClustered {
 }
 
 export interface ClusteringResult {
-  mode: '3D' | '1D'; // 3D: [Harian, UTS, UAS] | 1D: [Nilai Akhir]
+  mode: '3D' | '1D'; // 3D: [Harian, STS, ASAS] | 1D: [Nilai Akhir]
   k: number;
   iterations: number;
   converged: boolean;

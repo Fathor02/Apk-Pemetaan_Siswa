@@ -29,7 +29,7 @@
 ```
 
 ### Penjelasan Diagram Tahapan:
-1. **Tahap Analisis Sistem:** Mengidentifikasi data akademik yang dibutuhkan ($N_H, N_{UTS}, N_{UAS}$) serta merumuskan arsitektur *Hybrid Processing* (*Dual-Mode*) yang memisahkan penyimpanan permanen sekolah mitra (**Admin**) dengan pemrosesan sementara (**Pengguna**).
+1. **Tahap Analisis Sistem:** Mengidentifikasi data akademik yang dibutuhkan ($N_H, N_{STS}, N_{ASAS}$) serta merumuskan arsitektur *Hybrid Processing* (*Dual-Mode*) yang memisahkan penyimpanan permanen sekolah mitra (**Admin**) dengan pemrosesan sementara (**Pengguna**).
 2. **Tahap Desain Sistem:** Merancang struktur data relasional (termasuk entitas `Admin`), alur percabangan logika K-Means, serta interaksi antarmuka berbasis pemodelan UML.
 3. **Tahap Implementasi dan Pengujian:** Mengimplementasikan kode program pada arsitektur *Server Actions* dan melakukan validasi komputasi klaster serta isolasi *database*.
 
@@ -62,10 +62,10 @@
          \───────────────────/          └───────────┬────────────┘
                    │ YA                             │
                    ▼                                │
-       ┌────────────────────────┐                   │
-       │ Hitung Nilai Akhir:    │                   │
-       │ NA=0.3NH+0.3UTS+0.4UAS │                   │
-       └───────────┬────────────┘                   │
+       ┌─────────────────────────┐                  │
+       │ Hitung Nilai Akhir:     │                  │
+       │ NA=0.3NH+0.3STS+0.4ASAS │                  │
+       └───────────┬─────────────┘                  │
                    │                                │
                    ▼                                │
        ┌────────────────────────┐                   │
@@ -182,11 +182,11 @@
 | :--- | :--- | :--- | :--- |
 | **UC-01** | Login Admin | Admin | Melakukan autentikasi (password tunggal + cookie sesi HMAC) untuk masuk ke mode pengelolaan sekolah utama. |
 | **UC-02** | Unggah Berkas CSV/XLSX | Admin, Pengguna | Mengunggah dataset nilai. Menyimpan ke DB jika Admin, atau memproses *pass-through* tanpa penyimpanan jika Pengguna. |
-| **UC-03** | Hitung NA Otomatis | Sistem (Server) | Menghitung otomatis $NA = 0.30 N_H + 0.30 N_{UTS} + 0.40 N_{UAS}$ (*include* dari UC-02). |
+| **UC-03** | Hitung NA Otomatis | Sistem (Server) | Menghitung otomatis $NA = 0.30 N_H + 0.30 N_{STS} + 0.40 N_{ASAS}$ (*include* dari UC-02). |
 | **UC-04** | Eksekusi K-Means & Silhouette | Sistem (Server) | Mengelompokkan data ($k=3$, K-Means++ multi-restart) dan menghitung validitas klaster (*include* dari UC-02). |
 | **UC-05** | Tampilkan Dashboard & Plot | Admin, Pengguna | Menampilkan visualisasi *scatter plot*, statistik distribusi klaster, dan tabel rincian siswa. |
 | **UC-06** | Ekspor Laporan Excel & Cetak PDF | Admin, Pengguna | Mengunduh hasil pemetaan ke berkas Excel, atau mencetak laporan resmi (kop, tanda tangan) menjadi PDF via *print browser*. |
-| **UC-07** | Kelola & Edit Data Siswa | Admin | Melihat daftar siswa terkelola, mengubah nilai per mapel (harian/UTS/UAS), dan menghapus siswa. Setiap perubahan otomatis memicu perhitungan ulang klaster dan pembaruan *cache* hasil. |
+| **UC-07** | Kelola & Edit Data Siswa | Admin | Melihat daftar siswa terkelola, mengubah nilai per mapel (harian/STS/ASAS), dan menghapus siswa. Setiap perubahan otomatis memicu perhitungan ulang klaster dan pembaruan *cache* hasil. |
 | **UC-08** | Reset Data Sekolah | Admin | Menghapus seluruh data dan *cache* hasil klasterisasi sekolah utama pada *database* (ditolak untuk Pengguna). |
 | **UC-09** | Uji Nilai $k$ Optimal | Admin, Pengguna | Menguji $k = 2..5$ dan merekomendasikan $k$ dengan Silhouette tertinggi (kurva Elbow WCSS + Silhouette per $k$). |
 
@@ -292,8 +292,8 @@
 |        Siswa          |-------------| FK  siswa_id: UUID     |
 +-----------------------+             | FK  mapel_id: UUID     |
 | PK  id: UUID          |             | nilai_harian: FLOAT    |
-|     nis: VARCHAR(50)  |             | nilai_uts: FLOAT       |
-|     nama_lengkap: STR |             | nilai_uas: FLOAT       |
+|     nis: VARCHAR(50)  |             | nilai_sts: FLOAT       |
+|     nama_lengkap: STR |             | nilai_asas: FLOAT      |
 |     kelas: VARCHAR(50)|             | nilai_akhir: FLOAT     |
 +-----------------------+             | semester: INT          |
             │                         +------------------------+
@@ -320,5 +320,5 @@
    > *Catatan implementasi (versi ringan):* pada aplikasi, kredensial Admin disimpan sebagai environment variable server (`ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`) dengan sesi cookie bertanda tangan HMAC-SHA256 — model konseptual memakai entitas `Admin` agar rancangan standar, sedangkan implementasi memakai env var agar sisi Pengguna tetap murni *userless* tanpa tabel keanggotaan.
 2. **Entitas `Siswa`:** Menyimpan profil utama siswa yang dikelola Admin. Attributes: `id` (Primary Key), `nis` (Unique Key), `nama_lengkap`, `kelas`.
 3. **Entitas `MataPelajaran`:** Menyimpan data subjek akademik. Attributes: `id` (Primary Key), `kode_mapel` (Unique Key), `nama_mapel`.
-4. **Entitas `NilaiAkademik`:** Menyimpan rincian komponen nilai. Attributes: `id` (Primary Key), `siswa_id` (Foreign Key), `mapel_id` (Foreign Key), `nilai_harian`, `nilai_uts`, `nilai_uas`, `nilai_akhir` (hasil pembobotan 0.3/0.3/0.4), `semester`.
+4. **Entitas `NilaiAkademik`:** Menyimpan rincian komponen nilai. Attributes: `id` (Primary Key), `siswa_id` (Foreign Key), `mapel_id` (Foreign Key), `nilai_harian`, `nilai_sts`, `nilai_asas`, `nilai_akhir` (hasil pembobotan 0.3/0.3/0.4), `semester`.
 5. **Entitas `HasilClustering`:** Menyimpan *cache* komputasi *Data Mining* untuk sekolah utama. Attributes: `id` (Primary Key), `siswa_id` (Foreign Key), `klaster` ("Tinggi", "Sedang", "Rendah"), `periode_analisis` (kunci idempotensi snapshot — eksekusi ulang periode sama memakai *delete-then-insert*), `jarak_ke_centroid` (jarak Euclidean titik siswa ke centroid klasternya), `nilai_silhouette` (skor $s(i)$ individual), `created_at`.

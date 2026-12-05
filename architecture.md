@@ -99,7 +99,7 @@ src/
    · CSV  → PapaParse (header: true, skipEmptyLines)
    · XLSX → SheetJS sheet_to_json (defval: '')
    · validateAndMapRow: wajib nis, nama, kelas, mapel;
-     nilai 0–100; hitung nilai_akhir = 0.3H + 0.3UTS + 0.4UAS
+     nilai 0-100; hitung nilai_akhir = 0.3H + 0.3STS + 0.4ASAS
         │
         ▼  RawNilaiRecord[]
 [Server Action: runClusteringAction(records, mode, periode)]
@@ -140,7 +140,7 @@ processClustering(records, { mode, periode })
         ▼
 [1. AGREGASI]  aggregateBySiswa()
    · Kelompokkan baris mentah per NIS
-   · Rata-rata harian / UTS / UAS / nilai akhir per siswa
+   · Rata-rata harian / STS / ASAS / nilai akhir per siswa
    · Validasi: minimal 3 siswa unik (k = 3)
         │
         ▼
@@ -191,7 +191,7 @@ Digunakan untuk (a) pemilihan run terbaik pada multi-restart, dan (b) kurva Elbo
 | 1 | **Server Actions** alih-alih REST API | Menghilangkan boilerplate endpoint; type-safety penuh TypeScript dari client ke server. |
 | 2 | **Paket `server-only`** pada engine | Perlindungan mekanis: kode algoritma mustahil terekspos ke bundle browser. |
 | 3 | **K-Means Multi-Restart ($n_{init}=5$)** | Inisialisasi acak K-Means++ bisa menghasilkan local optima; multi-restart + seleksi WCSS menjamin konsistensi hasil antar eksekusi. |
-| 4 | **Ranking centroid via Nilai Akhir berbobot (30:30:40)**, bukan rerata vektor polos | Label klaster harus selaras dengan metrik resmi sekolah; rerata polos dapat salah urut karena UAS berbobot lebih besar. |
+| 4 | **Ranking centroid via Nilai Akhir berbobot (30:30:40)**, bukan rerata vektor polos | Label klaster harus selaras dengan metrik resmi sekolah; rerata polos dapat salah urut karena ASAS berbobot lebih besar. |
 | 5 | **Dual-layer persistence (Supabase + memory)** | Aplikasi tetap demo-able tanpa kredensial; transisi ke produksi hanya dengan mengisi `.env.local`. |
 | 6 | **Snapshot per periode + delete-insert** | Menjamin idempotensi: eksekusi ulang periode sama tidak menimbulkan duplikat baris. |
 | 7 | **Dark mode berbasis `class` + localStorage** | Kompatibel dengan SSR Next.js; script inline mencegah FOUC. |

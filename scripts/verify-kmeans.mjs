@@ -22,7 +22,7 @@ import {
 import { computeSilhouette } from '../src/lib/silhouette.ts';
 
 /* ------------------------------------------------------------------ */
-/* 1. Dataset uji deterministik (24 siswa, fitur 3D: Harian, UTS, UAS) */
+/* 1. Dataset uji deterministik (24 siswa, fitur 3D: Harian, STS, ASAS) */
 /* ------------------------------------------------------------------ */
 
 const RAW = [
@@ -37,11 +37,11 @@ const RAW = [
   [58, 55, 60], [62, 64, 66], [70, 68, 72], [56, 58, 56],
 ];
 
-const POINTS = RAW.map(([harian, uts, uas]) => [harian, uts, uas]);
+const POINTS = RAW.map(([harian, sts, asas]) => [harian, sts, asas]);
 const K = 3;
 const N_INIT_OURS = 25;
 const N_INIT_LIB = 50;
-const DATASET_LABEL = '24 siswa · fitur 3D (Harian, UTS, UAS)';
+const DATASET_LABEL = '24 siswa · fitur 3D (Harian, STS, ASAS)';
 
 /* ------------------------------------------------------------------ */
 /* 2. Utilitas                                                         */

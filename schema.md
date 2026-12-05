@@ -23,8 +23,8 @@
 │ id               UUID PK        │ siswa_id      UUID FK ───────┼──► siswa.id
 │ siswa_id         UUID FK ──────►│ mapel_id      UUID FK ───────┼──► mata_pelajaran.id
 │ klaster          VARCHAR(50)    │ nilai_harian  FLOAT (0-100)  │
-│ periode_analisis VARCHAR(100)    │ nilai_uts     FLOAT (0-100)  │
-│ jarak_ke_centroid FLOAT         │ nilai_uas     FLOAT (0-100)  │
+│ periode_analisis VARCHAR(100)    │ nilai_sts     FLOAT (0-100)  │
+│ jarak_ke_centroid FLOAT         │ nilai_asas    FLOAT (0-100)  │
 │ nilai_silhouette FLOAT          │ nilai_akhir   FLOAT (0-100)  │
 │ created_at       TIMESTAMPTZ    │ semester      INT            │
 └──────────────────┘               └──────────────────────────────┘
@@ -65,8 +65,8 @@ CREATE TABLE IF NOT EXISTS nilai_akademik (
     siswa_id UUID NOT NULL REFERENCES siswa(id) ON DELETE CASCADE,
     mapel_id UUID NOT NULL REFERENCES mata_pelajaran(id) ON DELETE CASCADE,
     nilai_harian FLOAT NOT NULL DEFAULT 0 CHECK (nilai_harian BETWEEN 0 AND 100),
-    nilai_uts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uts BETWEEN 0 AND 100),
-    nilai_uas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_uas BETWEEN 0 AND 100),
+    nilai_sts FLOAT NOT NULL DEFAULT 0 CHECK (nilai_sts BETWEEN 0 AND 100),
+    nilai_asas FLOAT NOT NULL DEFAULT 0 CHECK (nilai_asas BETWEEN 0 AND 100),
     nilai_akhir FLOAT NOT NULL DEFAULT 0 CHECK (nilai_akhir BETWEEN 0 AND 100),
     semester INT NOT NULL
 );
@@ -111,9 +111,9 @@ CREATE INDEX IF NOT EXISTS idx_hasil_siswa_id ON hasil_clustering(siswa_id);
 | `siswa_id` | UUID | FK → `siswa.id`, NOT NULL | Pemilik nilai |
 | `mapel_id` | UUID | FK → `mata_pelajaran.id`, NOT NULL | Mapel terkait |
 | `nilai_harian` | FLOAT | CHECK `0..100` | Nilai tugas / harian |
-| `nilai_uts` | FLOAT | CHECK `0..100` | Nilai Ujian Tengah Semester |
-| `nilai_uas` | FLOAT | CHECK `0..100` | Nilai Ujian Akhir Semester |
-| `nilai_akhir` | FLOAT | CHECK `0..100` | Hasil bobot: $0.3H + 0.3UTS + 0.4UAS$ |
+| `nilai_sts` | FLOAT | CHECK `0..100` | Nilai Sumatif Tengah Semester (STS) |
+| `nilai_asas` | FLOAT | CHECK `0..100` | Nilai Asesmen Sumatif Akhir Semester (ASAS) |
+| `nilai_akhir` | FLOAT | CHECK `0..100` | Hasil bobot: $0.3H + 0.3STS + 0.4ASAS$ |
 | `semester` | INT | NOT NULL | Nomor semester (1 / 2) |
 
 ### 3.4 Tabel `hasil_clustering`
@@ -142,8 +142,8 @@ export interface RawNilaiRecord {
   kode_mapel: string;
   nama_mapel: string;
   nilai_harian: number;
-  nilai_uts: number;
-  nilai_uas: number;
+  nilai_sts: number;
+  nilai_asas: number;
   semester: number;
   nilai_akhir: number; // hasil calculateNilaiAkhir()
 }
@@ -156,8 +156,8 @@ export interface SiswaAggregated {
   nama_lengkap: string;
   kelas: string;
   nilai_harian_avg: number;
-  nilai_uts_avg: number;
-  nilai_uas_avg: number;
+  nilai_sts_avg: number;
+  nilai_asas_avg: number;
   nilai_akhir_avg: number;
   mapel_count: number;
   records: RawNilaiRecord[];
@@ -194,8 +194,8 @@ export interface StudentClustered {
   kelas: string;
   features: number[];           // vektor fitur sesuai mode
   nilai_harian: number;
-  nilai_uts: number;
-  nilai_uas: number;
+  nilai_sts: number;
+  nilai_asas: number;
   nilai_akhir: number;
   clusterIndex: number;         // index centroid asli
   clusterLabel: ClusterCategory; // 'Tinggi' | 'Sedang' | 'Rendah'

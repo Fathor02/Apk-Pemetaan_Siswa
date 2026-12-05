@@ -55,8 +55,8 @@ function inferField(message: string): string {
   const column = message.match(/Kolom '([^']+)'/);
   if (column) return column[1];
   if (/Nilai Harian/.test(message)) return 'nilai_harian';
-  if (/Nilai UTS/.test(message)) return 'nilai_uts';
-  if (/Nilai UAS/.test(message)) return 'nilai_uas';
+  if (/Nilai STS/.test(message)) return 'nilai_sts';
+  if (/Nilai ASAS/.test(message)) return 'nilai_asas';
   return 'record';
 }
 
@@ -93,9 +93,9 @@ export async function GET() {
           k: 3,
           nInit: 5,
           maxIterations: 100,
-          featureVector3D: ['nilai_harian', 'nilai_uts', 'nilai_uas'],
+          featureVector3D: ['nilai_harian', 'nilai_sts', 'nilai_asas'],
           featureVector1D: ['nilai_akhir'],
-          nilaiAkhirWeights: { harian: 0.3, uts: 0.3, uas: 0.4 },
+          nilaiAkhirWeights: { harian: 0.3, sts: 0.3, asas: 0.4 },
           labelOrder: ['Tinggi', 'Sedang', 'Rendah'],
         },
         limits: {

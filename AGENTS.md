@@ -18,7 +18,7 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 
 ## Deterministic clustering rules (do not change casually)
 
-- Cluster labels are assigned post-convergence by `rankClustersByNilaiAkhir` using weighted centroid score `0.3·Harian + 0.3·UTS + 0.4·UAS`. Highest → `'Tinggi'`, middle → `'Sedang'`, lowest → `'Rendah'`. `clusterEngine.ts` asserts Tinggi ≥ Sedang ≥ Rendah and throws if violated.
+- Cluster labels are assigned post-convergence by `rankClustersByNilaiAkhir` using weighted centroid score `0.3·Harian + 0.3·STS + 0.4·ASAS`. Highest → `'Tinggi'`, middle → `'Sedang'`, lowest → `'Rendah'`. `clusterEngine.ts` asserts Tinggi ≥ Sedang ≥ Rendah and throws if violated.
 - Always run K-Means through `runKMeansStable` (multi-restart, n_init ≥ 5, picks min WCSS). Raw `runKMeans` is nondeterministic (K-Means++ init uses `Math.random`) and must not be called directly from the engine path.
 - Input validation: Nilai Akhir formula is the same 0.3/0.3/0.4 weighting, computed in `src/lib/parser.ts` during CSV/XLSX parsing.
 

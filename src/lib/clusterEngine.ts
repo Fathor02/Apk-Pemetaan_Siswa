@@ -42,7 +42,7 @@ export function testOptimalK(
     if (mode === '1D') {
       return [s.nilai_akhir_avg];
     }
-    return [s.nilai_harian_avg, s.nilai_uts_avg, s.nilai_uas_avg];
+    return [s.nilai_harian_avg, s.nilai_sts_avg, s.nilai_asas_avg];
   });
 
   const maxFeasibleK = Math.min(maxK, aggregatedSiswa.length - 1);
@@ -80,13 +80,13 @@ export function processClustering(
   }
 
   // 2. Ekstraksi vektor fitur sesuai mode
-  // 3D: [Harian, UTS, UAS]
+  // 3D: [Harian, STS, ASAS]
   // 1D: [Nilai Akhir]
   const points: number[][] = aggregatedSiswa.map(s => {
     if (mode === '1D') {
       return [s.nilai_akhir_avg];
     }
-    return [s.nilai_harian_avg, s.nilai_uts_avg, s.nilai_uas_avg];
+    return [s.nilai_harian_avg, s.nilai_sts_avg, s.nilai_asas_avg];
   });
 
   // 3. Jalankan K-Means Clustering (k=3) dengan multi-restart agar hasil stabil
@@ -134,8 +134,8 @@ export function processClustering(
       kelas: siswa.kelas,
       features: points[idx],
       nilai_harian: siswa.nilai_harian_avg,
-      nilai_uts: siswa.nilai_uts_avg,
-      nilai_uas: siswa.nilai_uas_avg,
+      nilai_sts: siswa.nilai_sts_avg,
+      nilai_asas: siswa.nilai_asas_avg,
       nilai_akhir: siswa.nilai_akhir_avg,
       clusterIndex: rawClusterIdx,
       clusterLabel: category,

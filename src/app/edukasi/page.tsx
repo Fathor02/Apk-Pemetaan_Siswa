@@ -135,7 +135,7 @@ export default function EdukasiPage() {
                   A. Jarak Euclidean (3 Dimensi)
                 </span>
                 <div className="font-mono text-xs sm:text-sm text-slate-100 py-1 bg-white/10 p-2.5 rounded-lg">
-                  d(p, q) = &radic;[ (p_H - q_H)&sup2; + (p_UTS - q_UTS)&sup2; + (p_UAS - q_UAS)&sup2; ]
+                  d(p, q) = &radic;[ (p_H - q_H)&sup2; + (p_STS - q_STS)&sup2; + (p_ASAS - q_ASAS)&sup2; ]
                 </div>
                 <p className="text-[11px] text-slate-400">
                   Mengukur jarak absolut antara vektor nilai siswa <i>p</i> dan titik pusat klaster <i>q</i>.

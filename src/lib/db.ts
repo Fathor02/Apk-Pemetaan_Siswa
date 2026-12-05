@@ -36,7 +36,7 @@ export async function getSupabaseOrMemorySnapshot(): Promise<ManagedSnapshot | n
 
   const { data: nilaiRows, error } = await supabase
     .from('nilai_akademik')
-    .select('siswa_id, semester, nilai_harian, nilai_uts, nilai_uas, siswa(nis, nama_lengkap, kelas), mata_pelajaran(kode_mapel, nama_mapel)');
+    .select('siswa_id, semester, nilai_harian, nilai_sts, nilai_asas, siswa(nis, nama_lengkap, kelas), mata_pelajaran(kode_mapel, nama_mapel)');
 
   if (error || !nilaiRows) {
     throw new Error(`Gagal membaca data nilai terkelola: ${error?.message || 'tidak ada data'}`);
@@ -46,8 +46,8 @@ export async function getSupabaseOrMemorySnapshot(): Promise<ManagedSnapshot | n
     const siswa = row.siswa as { nis: string; nama_lengkap: string; kelas: string };
     const mapel = row.mata_pelajaran as { kode_mapel: string; nama_mapel: string };
     const harian = row.nilai_harian as number;
-    const uts = row.nilai_uts as number;
-    const uas = row.nilai_uas as number;
+    const sts = row.nilai_sts as number;
+    const asas = row.nilai_asas as number;
     return {
       nis: siswa.nis,
       nama_lengkap: siswa.nama_lengkap,
@@ -55,10 +55,10 @@ export async function getSupabaseOrMemorySnapshot(): Promise<ManagedSnapshot | n
       kode_mapel: mapel.kode_mapel,
       nama_mapel: mapel.nama_mapel,
       nilai_harian: harian,
-      nilai_uts: uts,
-      nilai_uas: uas,
+      nilai_sts: sts,
+      nilai_asas: asas,
       semester: row.semester as number,
-      nilai_akhir: 0.3 * harian + 0.3 * uts + 0.4 * uas,
+      nilai_akhir: 0.3 * harian + 0.3 * sts + 0.4 * asas,
     };
   });
 
@@ -157,8 +157,8 @@ export async function upsertDataAkademik(records: RawNilaiRecord[]): Promise<{
     siswa_id: siswaMap.get(r.nis)!,
     mapel_id: mapelMap.get(r.kode_mapel)!,
     nilai_harian: r.nilai_harian,
-    nilai_uts: r.nilai_uts,
-    nilai_uas: r.nilai_uas,
+    nilai_sts: r.nilai_sts,
+    nilai_asas: r.nilai_asas,
     nilai_akhir: r.nilai_akhir,
     semester: r.semester,
   }));
@@ -290,10 +290,10 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
     const siswaIds = data.map((d: any) => d.siswa_id).filter(Boolean);
     const { data: nilaiData } = await supabase
       .from('nilai_akademik')
-      .select('siswa_id, nilai_harian, nilai_uts, nilai_uas, nilai_akhir')
+      .select('siswa_id, nilai_harian, nilai_sts, nilai_asas, nilai_akhir')
       .in('siswa_id', siswaIds);
 
-    const nilaiAverages: Record<string, { harian: number; uts: number; uas: number; akhir: number }> = {};
+    const nilaiAverages: Record<string, { harian: number; sts: number; asas: number; akhir: number }> = {};
     if (nilaiData && nilaiData.length > 0) {
       const grouped: Record<string, typeof nilaiData> = {};
       nilaiData.forEach((n: any) => {
@@ -305,8 +305,8 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
         const len = rows.length;
         nilaiAverages[sid] = {
           harian: Math.round((rows.reduce((sum, r) => sum + r.nilai_harian, 0) / len) * 100) / 100,
-          uts: Math.round((rows.reduce((sum, r) => sum + r.nilai_uts, 0) / len) * 100) / 100,
-          uas: Math.round((rows.reduce((sum, r) => sum + r.nilai_uas, 0) / len) * 100) / 100,
+          sts: Math.round((rows.reduce((sum, r) => sum + r.nilai_sts, 0) / len) * 100) / 100,
+          asas: Math.round((rows.reduce((sum, r) => sum + r.nilai_asas, 0) / len) * 100) / 100,
           akhir: Math.round((rows.reduce((sum, r) => sum + r.nilai_akhir, 0) / len) * 100) / 100,
         };
       });
@@ -314,10 +314,10 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
 
     // Rekonstruksi struktur ClusteringResult
     const clusterCounts: Record<string, number> = { Tinggi: 0, Sedang: 0, Rendah: 0 };
-    const clusterSums: Record<string, { harian: number; uts: number; uas: number; akhir: number; count: number }> = {
-      Tinggi: { harian: 0, uts: 0, uas: 0, akhir: 0, count: 0 },
-      Sedang: { harian: 0, uts: 0, uas: 0, akhir: 0, count: 0 },
-      Rendah: { harian: 0, uts: 0, uas: 0, akhir: 0, count: 0 },
+    const clusterSums: Record<string, { harian: number; sts: number; asas: number; akhir: number; count: number }> = {
+      Tinggi: { harian: 0, sts: 0, asas: 0, akhir: 0, count: 0 },
+      Sedang: { harian: 0, sts: 0, asas: 0, akhir: 0, count: 0 },
+      Rendah: { harian: 0, sts: 0, asas: 0, akhir: 0, count: 0 },
     };
 
     let sumSilhouette = 0;
@@ -329,12 +329,12 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
 
       const sData = Array.isArray(row.siswa) ? row.siswa[0] : row.siswa;
       const sId = row.siswa_id;
-      const avg = nilaiAverages[sId] || { harian: 0, uts: 0, uas: 0, akhir: 0 };
+      const avg = nilaiAverages[sId] || { harian: 0, sts: 0, asas: 0, akhir: 0 };
 
       if (clusterSums[klaster]) {
         clusterSums[klaster].harian += avg.harian;
-        clusterSums[klaster].uts += avg.uts;
-        clusterSums[klaster].uas += avg.uas;
+        clusterSums[klaster].sts += avg.sts;
+        clusterSums[klaster].asas += avg.asas;
         clusterSums[klaster].akhir += avg.akhir;
         clusterSums[klaster].count++;
       }
@@ -344,10 +344,10 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
         nis: sData?.nis || 'N/A',
         nama_lengkap: sData?.nama_lengkap || 'Tanpa Nama',
         kelas: sData?.kelas || 'N/A',
-        features: [avg.harian, avg.uts, avg.uas],
+        features: [avg.harian, avg.sts, avg.asas],
         nilai_harian: avg.harian,
-        nilai_uts: avg.uts,
-        nilai_uas: avg.uas,
+        nilai_sts: avg.sts,
+        nilai_asas: avg.asas,
         nilai_akhir: avg.akhir,
         clusterIndex: klaster === 'Tinggi' ? 0 : klaster === 'Sedang' ? 1 : 2,
         clusterLabel: klaster,
@@ -366,8 +366,8 @@ export async function getCachedClustering(periode: string = 'latest'): Promise<C
       if (!c || c.count === 0) return [0, 0, 0];
       return [
         Math.round((c.harian / c.count) * 100) / 100,
-        Math.round((c.uts / c.count) * 100) / 100,
-        Math.round((c.uas / c.count) * 100) / 100,
+        Math.round((c.sts / c.count) * 100) / 100,
+        Math.round((c.asas / c.count) * 100) / 100,
       ];
     };
 

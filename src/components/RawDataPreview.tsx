@@ -54,8 +54,8 @@ export function RawDataPreview({ records }: RawDataPreviewProps) {
                   <th className="py-2.5 px-3">Kelas</th>
                   <th className="py-2.5 px-3">Mata Pelajaran</th>
                   <th className="py-2.5 px-3 text-right">Harian</th>
-                  <th className="py-2.5 px-3 text-right">UTS</th>
-                  <th className="py-2.5 px-3 text-right">UAS</th>
+                  <th className="py-2.5 px-3 text-right">STS</th>
+                  <th className="py-2.5 px-3 text-right">ASAS</th>
                   <th className="py-2.5 px-3 text-right font-bold text-slate-900">Nilai Akhir</th>
                   <th className="py-2.5 px-3 text-center">Semester</th>
                 </tr>
@@ -68,8 +68,8 @@ export function RawDataPreview({ records }: RawDataPreviewProps) {
                     <td className="py-2 px-3 text-slate-600">{r.kelas}</td>
                     <td className="py-2 px-3 font-sans text-slate-700">{r.nama_mapel} ({r.kode_mapel})</td>
                     <td className="py-2 px-3 text-right">{r.nilai_harian}</td>
-                    <td className="py-2 px-3 text-right">{r.nilai_uts}</td>
-                    <td className="py-2 px-3 text-right">{r.nilai_uas}</td>
+                    <td className="py-2 px-3 text-right">{r.nilai_sts}</td>
+                    <td className="py-2 px-3 text-right">{r.nilai_asas}</td>
                     <td className="py-2 px-3 text-right font-bold text-indigo-700 bg-indigo-50/40">
                       {r.nilai_akhir.toFixed(2)}
                     </td>

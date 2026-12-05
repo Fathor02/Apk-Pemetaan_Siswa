@@ -246,7 +246,7 @@ export function runKMeansStable(
 
 /**
  * Menghitung estimasi Nilai Akhir suatu centroid.
- * Mode 3D [Harian, UTS, UAS] -> bobot resmi 30% : 30% : 40%.
+ * Mode 3D [Harian, STS, ASAS] -> bobot resmi 30% : 30% : 40%.
  * Mode 1D / dimensi lain   -> rerata sederhana vektor.
  */
 export function computeNilaiAkhirCentroid(centroid: number[]): number {

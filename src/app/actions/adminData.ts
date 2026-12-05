@@ -24,7 +24,7 @@ export interface ManagedStudentRow {
   klaster: string;
   nilaiAkhir: number;
   silhouette: number;
-  mapel: { kode_mapel: string; nama_mapel: string; nilai_harian: number; nilai_uts: number; nilai_uas: number }[];
+  mapel: { kode_mapel: string; nama_mapel: string; nilai_harian: number; nilai_sts: number; nilai_asas: number }[];
 }
 
 export async function getManagedStudentsAction(): Promise<{
@@ -65,8 +65,8 @@ export async function getManagedStudentsAction(): Promise<{
           kode_mapel: r.kode_mapel,
           nama_mapel: r.nama_mapel,
           nilai_harian: r.nilai_harian,
-          nilai_uts: r.nilai_uts,
-          nilai_uas: r.nilai_uas,
+          nilai_sts: r.nilai_sts,
+          nilai_asas: r.nilai_asas,
         })),
       });
     }
@@ -81,8 +81,8 @@ export interface NilaiUpdateRow {
   kode_mapel: string;
   nama_mapel: string;
   nilai_harian: number;
-  nilai_uts: number;
-  nilai_uas: number;
+  nilai_sts: number;
+  nilai_asas: number;
   semester: number;
 }
 
@@ -112,7 +112,7 @@ export async function updateStudentNilaiAction(
 
     // Validasi rentang nilai 0-100
     for (const r of rows) {
-      for (const v of [r.nilai_harian, r.nilai_uts, r.nilai_uas]) {
+      for (const v of [r.nilai_harian, r.nilai_sts, r.nilai_asas]) {
         if (!Number.isFinite(v) || v < 0 || v > 100) {
           return { success: false, error: `Nilai harus dalam rentang 0-100 (mapel ${r.kode_mapel}).` };
         }
@@ -135,10 +135,10 @@ export async function updateStudentNilaiAction(
       kode_mapel: r.kode_mapel,
       nama_mapel: r.nama_mapel,
       nilai_harian: r.nilai_harian,
-      nilai_uts: r.nilai_uts,
-      nilai_uas: r.nilai_uas,
+      nilai_sts: r.nilai_sts,
+      nilai_asas: r.nilai_asas,
       semester: r.semester || target.semester,
-      nilai_akhir: 0.3 * r.nilai_harian + 0.3 * r.nilai_uts + 0.4 * r.nilai_uas,
+      nilai_akhir: 0.3 * r.nilai_harian + 0.3 * r.nilai_sts + 0.4 * r.nilai_asas,
     }));
 
     const newRecords = [...others, ...replaced];

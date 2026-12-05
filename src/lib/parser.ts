@@ -2,8 +2,8 @@ import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import { RawNilaiRecord, SiswaAggregated } from '@/types';
 
-export function calculateNilaiAkhir(harian: number, uts: number, uas: number): number {
-  const result = (0.3 * harian) + (0.3 * uts) + (0.4 * uas);
+export function calculateNilaiAkhir(harian: number, sts: number, asas: number): number {
+  const result = (0.3 * harian) + (0.3 * sts) + (0.4 * asas);
   return Math.round(result * 100) / 100;
 }
 
@@ -22,10 +22,13 @@ export function validateAndMapRow(row: Record<string, any>, rowIndex: number): R
   const kelas = String(normalized.kelas || '').trim();
   const kode_mapel = String(normalized.kode_mapel || normalized.kodemapel || '').trim();
   const nama_mapel = String(normalized.nama_mapel || normalized.mapel || '').trim();
-  
+
   const harianRaw = normalized.nilai_harian ?? normalized.harian;
-  const utsRaw = normalized.nilai_uts ?? normalized.uts;
-  const uasRaw = normalized.nilai_uas ?? normalized.uas;
+  // STS  = Sumatif Tengah Semester (sebelumnya UTS)
+  // ASAS = Asesmen Sumatif Akhir Semester (sebelumnya UAS)
+  // Nama lama tetap diterima sebagai alias agar berkas CSV/XLSX lama masih bisa diunggah.
+  const stsRaw = normalized.nilai_sts ?? normalized.nilai_uts ?? normalized.sts ?? normalized.uts;
+  const asasRaw = normalized.nilai_asas ?? normalized.nilai_uas ?? normalized.asas ?? normalized.uas;
   const semesterRaw = normalized.semester ?? 1;
 
   if (!nis) {
@@ -45,21 +48,21 @@ export function validateAndMapRow(row: Record<string, any>, rowIndex: number): R
   }
 
   const nilai_harian = parseFloat(String(harianRaw).replace(',', '.'));
-  const nilai_uts = parseFloat(String(utsRaw).replace(',', '.'));
-  const nilai_uas = parseFloat(String(uasRaw).replace(',', '.'));
+  const nilai_sts = parseFloat(String(stsRaw).replace(',', '.'));
+  const nilai_asas = parseFloat(String(asasRaw).replace(',', '.'));
   const semester = parseInt(String(semesterRaw), 10) || 1;
 
   if (isNaN(nilai_harian) || nilai_harian < 0 || nilai_harian > 100) {
     throw new Error(`Baris ke-${rowIndex + 1}: Nilai Harian (${harianRaw}) harus berada di antara 0 - 100.`);
   }
-  if (isNaN(nilai_uts) || nilai_uts < 0 || nilai_uts > 100) {
-    throw new Error(`Baris ke-${rowIndex + 1}: Nilai UTS (${utsRaw}) harus berada di antara 0 - 100.`);
+  if (isNaN(nilai_sts) || nilai_sts < 0 || nilai_sts > 100) {
+    throw new Error(`Baris ke-${rowIndex + 1}: Nilai STS (${stsRaw}) harus berada di antara 0 - 100.`);
   }
-  if (isNaN(nilai_uas) || nilai_uas < 0 || nilai_uas > 100) {
-    throw new Error(`Baris ke-${rowIndex + 1}: Nilai UAS (${uasRaw}) harus berada di antara 0 - 100.`);
+  if (isNaN(nilai_asas) || nilai_asas < 0 || nilai_asas > 100) {
+    throw new Error(`Baris ke-${rowIndex + 1}: Nilai ASAS (${asasRaw}) harus berada di antara 0 - 100.`);
   }
 
-  const nilai_akhir = calculateNilaiAkhir(nilai_harian, nilai_uts, nilai_uas);
+  const nilai_akhir = calculateNilaiAkhir(nilai_harian, nilai_sts, nilai_asas);
 
   return {
     nis,
@@ -68,8 +71,8 @@ export function validateAndMapRow(row: Record<string, any>, rowIndex: number): R
     kode_mapel,
     nama_mapel,
     nilai_harian,
-    nilai_uts,
-    nilai_uas,
+    nilai_sts,
+    nilai_asas,
     semester,
     nilai_akhir,
   };
@@ -128,8 +131,8 @@ export function aggregateBySiswa(records: RawNilaiRecord[]): SiswaAggregated[] {
     const first = group[0];
     const n = group.length;
     const sumHarian = group.reduce((acc, c) => acc + c.nilai_harian, 0);
-    const sumUTS = group.reduce((acc, c) => acc + c.nilai_uts, 0);
-    const sumUAS = group.reduce((acc, c) => acc + c.nilai_uas, 0);
+    const sumSTS = group.reduce((acc, c) => acc + c.nilai_sts, 0);
+    const sumASAS = group.reduce((acc, c) => acc + c.nilai_asas, 0);
     const sumAkhir = group.reduce((acc, c) => acc + c.nilai_akhir, 0);
 
     return {
@@ -137,8 +140,8 @@ export function aggregateBySiswa(records: RawNilaiRecord[]): SiswaAggregated[] {
       nama_lengkap: first.nama_lengkap,
       kelas: first.kelas,
       nilai_harian_avg: Math.round((sumHarian / n) * 100) / 100,
-      nilai_uts_avg: Math.round((sumUTS / n) * 100) / 100,
-      nilai_uas_avg: Math.round((sumUAS / n) * 100) / 100,
+      nilai_sts_avg: Math.round((sumSTS / n) * 100) / 100,
+      nilai_asas_avg: Math.round((sumASAS / n) * 100) / 100,
       nilai_akhir_avg: Math.round((sumAkhir / n) * 100) / 100,
       mapel_count: n,
       records: group,

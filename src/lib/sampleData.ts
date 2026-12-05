@@ -38,10 +38,10 @@ export const MAPEL_LIST = [
 export function generateSampleRecords(): RawNilaiRecord[] {
   const records: RawNilaiRecord[] = [];
 
-  const tierBase: Record<'tinggi' | 'sedang' | 'rendah', { harian: number; uts: number; uas: number }> = {
-    tinggi: { harian: 88, uts: 86, uas: 90 },
-    sedang: { harian: 72, uts: 70, uas: 74 },
-    rendah: { harian: 52, uts: 48, uas: 55 },
+  const tierBase: Record<'tinggi' | 'sedang' | 'rendah', { harian: number; sts: number; asas: number }> = {
+    tinggi: { harian: 88, sts: 86, asas: 90 },
+    sedang: { harian: 72, sts: 70, asas: 74 },
+    rendah: { harian: 52, sts: 48, asas: 55 },
   };
 
   for (const s of SAMPLE_STUDENTS) {
@@ -53,9 +53,9 @@ export function generateSampleRecords(): RawNilaiRecord[] {
       const var3 = ((s.nis.charCodeAt(5) + m.kode_mapel.charCodeAt(0)) % 9) - 4;
 
       const harian = Math.min(100, Math.max(20, base.harian + var1));
-      const uts = Math.min(100, Math.max(20, base.uts + var2));
-      const uas = Math.min(100, Math.max(20, base.uas + var3));
-      const nilai_akhir = calculateNilaiAkhir(harian, uts, uas);
+      const sts = Math.min(100, Math.max(20, base.sts + var2));
+      const asas = Math.min(100, Math.max(20, base.asas + var3));
+      const nilai_akhir = calculateNilaiAkhir(harian, sts, asas);
 
       records.push({
         nis: s.nis,
@@ -64,8 +64,8 @@ export function generateSampleRecords(): RawNilaiRecord[] {
         kode_mapel: m.kode_mapel,
         nama_mapel: m.nama_mapel,
         nilai_harian: harian,
-        nilai_uts: uts,
-        nilai_uas: uas,
+        nilai_sts: sts,
+        nilai_asas: asas,
         semester: 1,
         nilai_akhir,
       });
@@ -84,8 +84,8 @@ export function generateSampleCSVString(): string {
     'kode_mapel',
     'nama_mapel',
     'nilai_harian',
-    'nilai_uts',
-    'nilai_uas',
+    'nilai_sts',
+    'nilai_asas',
     'semester',
   ];
 
@@ -96,8 +96,8 @@ export function generateSampleCSVString(): string {
     r.kode_mapel,
     `"${r.nama_mapel}"`,
     r.nilai_harian,
-    r.nilai_uts,
-    r.nilai_uas,
+    r.nilai_sts,
+    r.nilai_asas,
     r.semester,
   ].join(','));
 

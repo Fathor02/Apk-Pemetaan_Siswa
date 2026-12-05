@@ -9,7 +9,7 @@
 Dalam proses evaluasi pendidikan di sekolah, guru dan institusi pendidikan sering kali menghadapi ratusan hingga ribuan data nilai akademik siswa yang tersebar dalam format berkas spreadsheet mentah (CSV/Excel). Pendekatan tradisional dalam mengelompokkan prestasi siswa umumnya hanya mengandalkan batas nilai KKM (Kriteria Ketuntasan Minimal) atau peringkat manual yang bersifat linear dan memakan waktu lama.
 
 Pendekatan tersebut memiliki beberapa keterbatasan:
-1. Tidak mampu melihat pola sebaran multidimensi antara Nilai Harian, UTS, dan UAS secara simultan.
+1. Tidak mampu melihat pola sebaran multidimensi antara Nilai Harian, STS, dan ASAS secara simultan.
 2. Rawan bias subjektivitas pengelompokan.
 3. Tidak memiliki validasi kualitas matematis untuk mengukur apakah pemisahan kelompok nilai benar-benar terpisah secara alamiah.
 
@@ -43,7 +43,7 @@ Platform dirancang dengan arsitektur **Userless (Tanpa Registrasi/Login)** untuk
 [Halaman Import Data (/)] ───► Unggah CSV / XLSX (atau Muat Data Contoh)
    │
    ├─► Pratinjau Baris Data Mentah & Agregasi Siswa Unik
-   ├─► Pilih Mode Ruang Fitur: Matriks 3D [H, UTS, UAS] atau 1D [Nilai Akhir]
+   ├─► Pilih Mode Ruang Fitur: Matriks 3D [H, STS, ASAS] atau 1D [Nilai Akhir]
    ├─► Tentukan Periode Analisis (Cache Key)
    │
    ▼
@@ -80,18 +80,18 @@ Platform dirancang dengan arsitektur **Userless (Tanpa Registrasi/Login)** untuk
 
 ### FR-1: Impor Berkas Fleksibel & Parser Multi-Format
 - Sistem harus menerima berkas berformat **CSV** (via `PapaParse`) dan **Excel `.xlsx` / `.xls`** (via `SheetJS/xlsx`).
-- Sistem wajib memvalidasi ketersediaan header wajib: `nis`, `nama_lengkap`, `kelas`, `kode_mapel`, `nama_mapel`, `nilai_harian`, `nilai_uts`, `nilai_uas`, dan `semester`.
+- Sistem wajib memvalidasi ketersediaan header wajib: `nis`, `nama_lengkap`, `kelas`, `kode_mapel`, `nama_mapel`, `nilai_harian`, `nilai_sts`, `nilai_asas`, dan `semester`.
 - Sistem wajib menolak dan memberikan pesan galat spesifik jika terdapat nilai di luar rentang $0 - 100$ atau baris NIS kosong.
 - Menyediakan tombol instan **"Unduh Template CSV"** dan **"Muat 20 Data Dummy"**.
 
 ### FR-2: Kalkulasi Otomatis Nilai Akhir
 - Nilai akhir siswa per mata pelajaran dihitung secara otomatis dengan pembobotan akademik standar:
-  $$\text{Nilai Akhir} = (30\% \times \text{Nilai Harian}) + (30\% \times \text{Nilai UTS}) + (40\% \times \text{Nilai UAS})$$
+  $$\text{Nilai Akhir} = (30\% \times \text{Nilai Harian}) + (30\% \times \text{Nilai STS}) + (40\% \times \text{Nilai ASAS})$$
 - Jika satu siswa memiliki lebih dari satu mata pelajaran pada berkas, sistem melakukan agregasi rata-rata per siswa sebelum klasterisasi.
 
 ### FR-3: Mesin Komputasi K-Means Clustering Stabil
 - Mendukung dua pilihan ruang fitur:
-  - **Matriks 3D:** Fitur komputasi berupa vektor $[ \text{Nilai Harian}, \text{Nilai UTS}, \text{Nilai UAS} ]$.
+  - **Matriks 3D:** Fitur komputasi berupa vektor $[ \text{Nilai Harian}, \text{Nilai STS}, \text{Nilai ASAS} ]$.
   - **1 Dimensi:** Fitur komputasi berupa $[ \text{Nilai Akhir} ]$.
 - Menggunakan inisialisasi **K-Means++** untuk sebaran titik awal yang representatif.
 - Menjalankan **Multi-Restart ($n_{\text{init}} = 5$)** untuk memilih hasil iterasi dengan WCSS (*Within-Cluster Sum of Squares*) terkecil sehingga hasil selalu konsisten.
@@ -114,7 +114,7 @@ Platform dirancang dengan arsitektur **Userless (Tanpa Registrasi/Login)** untuk
 ### FR-6: Dashboard Visualisasi Interaktif
 - **Top Metric Cards:** Total siswa, Skor Silhouette + badge kualitas, dan kuantitas siswa di tiap klaster.
 - **Bar Chart:** Komparasi jumlah siswa di klaster Tinggi, Sedang, dan Rendah.
-- **Radar Chart:** Perbandingan profil kompetensi (Rata Harian, UTS, UAS) antar klaster.
+- **Radar Chart:** Perbandingan profil kompetensi (Rata Harian, STS, ASAS) antar klaster.
 - **Donut Chart:** Proporsi persentase siswa per klaster.
 - **2D Scatter Plot:** Sebaran koordinat siswa (Sumbu X: Nilai Akhir, Sumbu Y: Skor Silhouette) dilengkapi penanda bintang kuning ($\bigstar$) untuk titik pusat centroid.
 - **Tabel Ringkasan Centroid:** Menampilkan nilai centroid per komponen dan rekomendasi tindak lanjut sekolah (Pengayaan, Pemantapan, atau Remedial).

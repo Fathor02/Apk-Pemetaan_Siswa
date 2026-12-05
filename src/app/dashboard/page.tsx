@@ -34,7 +34,7 @@ const SIMPLE_STEPS = [
   {
     step: '2',
     title: 'Olah Otomatis',
-    desc: 'Sistem otomatis menghitung Nilai Akhir (30% Harian + 30% UTS + 40% UAS) lalu mengelompokkan siswa sesuai kemiripan nilainya.',
+    desc: 'Sistem otomatis menghitung Nilai Akhir (30% Harian + 30% STS + 40% ASAS) lalu mengelompokkan siswa sesuai kemiripan nilainya.',
     icon: Sparkles,
     color: 'from-violet-500 to-purple-600',
     bgTint: 'bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-300 border-violet-200 dark:border-violet-800',
@@ -53,7 +53,7 @@ const CLUSTER_GUIDE = [
   {
     label: 'Kelompok Tinggi',
     badge: 'Prestasi Sangat Baik',
-    desc: 'Siswa dengan nilai konsisten tinggi di Harian, UTS, dan UAS. Cocok untuk program pengayaan materi lanjutan atau pembinaan lomba.',
+    desc: 'Siswa dengan nilai konsisten tinggi di Harian, STS, dan ASAS. Cocok untuk program pengayaan materi lanjutan atau pembinaan lomba.',
     icon: TrendingUp,
     cardClass: 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800/50',
     dotClass: 'bg-emerald-500',
@@ -201,7 +201,7 @@ export default function DashboardInfoPage() {
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Nilai Akhir Otomatis</strong> — dihitung dari gabungan nilai Harian, UTS, dan UAS.
+                    <strong className="text-white">Nilai Akhir Otomatis</strong> — dihitung dari gabungan nilai Harian, STS, dan ASAS.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">

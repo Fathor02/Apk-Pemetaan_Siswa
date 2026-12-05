@@ -242,7 +242,7 @@ export default function AnalisisKMeansPage() {
     { name: 'Klaster Rendah', count: clusterCounts['Rendah'], fill: '#ef4444' },
   ];
 
-  // 2. Data Radar Chart (Perbandingan profil Harian, UTS, UAS tiap klaster)
+  // 2. Data Radar Chart (Perbandingan profil Harian, STS, ASAS tiap klaster)
   const tinggiCentroid = data.clusters.find((c) => c.label === 'Tinggi')?.centroid || [0, 0, 0];
   const sedangCentroid = data.clusters.find((c) => c.label === 'Sedang')?.centroid || [0, 0, 0];
   const rendahCentroid = data.clusters.find((c) => c.label === 'Rendah')?.centroid || [0, 0, 0];
@@ -256,14 +256,14 @@ export default function AnalisisKMeansPage() {
       fullMark: 100,
     },
     {
-      subject: 'Nilai UTS',
+      subject: 'Nilai STS',
       Tinggi: tinggiCentroid[1] || 0,
       Sedang: sedangCentroid[1] || 0,
       Rendah: rendahCentroid[1] || 0,
       fullMark: 100,
     },
     {
-      subject: 'Nilai UAS',
+      subject: 'Nilai ASAS',
       Tinggi: tinggiCentroid[2] || 0,
       Sedang: sedangCentroid[2] || 0,
       Rendah: rendahCentroid[2] || 0,
@@ -522,13 +522,13 @@ export default function AnalisisKMeansPage() {
             </div>
           </div>
 
-          {/* Chart 2: Radar Chart Profil Komponen (Harian, UTS, UAS) */}
+          {/* Chart 2: Radar Chart Profil Komponen (Harian, STS, ASAS) */}
           <div className="bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 rounded-2xl p-5 shadow-xl shadow-slate-900/5 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <RadarIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Radar Profil Kompetensi: Harian, UTS &amp; UAS
+                  Radar Profil Kompetensi: Harian, STS &amp; ASAS
                 </h3>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -834,8 +834,8 @@ export default function AnalisisKMeansPage() {
                 <tr>
                   <th className="py-3 px-5">Kategori Klaster</th>
                   <th className="py-3 px-4 text-right">Rata-rata Harian</th>
-                  <th className="py-3 px-4 text-right">Rata-rata UTS</th>
-                  <th className="py-3 px-4 text-right">Rata-rata UAS</th>
+                  <th className="py-3 px-4 text-right">Rata-rata STS</th>
+                  <th className="py-3 px-4 text-right">Rata-rata ASAS</th>
                   <th className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">Nilai Akhir Centroid</th>
                   <th className="py-3 px-4 text-center">Jumlah Anggota</th>
                   <th className="py-3 px-5">Rekomendasi Tindak Lanjut Sekolah</th>
@@ -844,11 +844,11 @@ export default function AnalisisKMeansPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-normal">
                 {data.clusters.map((c) => {
                   const harian = c.centroid[0] || 0;
-                  const uts = c.centroid[1] || 0;
-                  const uas = c.centroid[2] || 0;
+                  const sts = c.centroid[1] || 0;
+                  const asas = c.centroid[2] || 0;
                   const akhir =
                     c.centroid.length >= 3
-                      ? Math.round((0.3 * harian + 0.3 * uts + 0.4 * uas) * 100) / 100
+                      ? Math.round((0.3 * harian + 0.3 * sts + 0.4 * asas) * 100) / 100
                       : c.centroid[0] || 0;
 
                   const colorDot =
@@ -884,10 +884,10 @@ export default function AnalisisKMeansPage() {
                         {harian.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                        {uts.toFixed(2)}
+                        {sts.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-700 dark:text-slate-300">
-                        {uas.toFixed(2)}
+                        {asas.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono font-black text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/40">
                         {akhir.toFixed(2)}

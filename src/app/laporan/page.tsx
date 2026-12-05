@@ -98,8 +98,8 @@ export default function LaporanPage() {
         'Nama Lengkap Siswa': s.nama_lengkap,
         'Kelas': s.kelas,
         'Nilai Harian (Rata-rata)': s.nilai_harian,
-        'Nilai UTS (Rata-rata)': s.nilai_uts,
-        'Nilai UAS (Rata-rata)': s.nilai_uas,
+        'Nilai STS (Rata-rata)': s.nilai_sts,
+        'Nilai ASAS (Rata-rata)': s.nilai_asas,
         'Nilai Akhir (30:30:40)': s.nilai_akhir,
         'Kategori Klaster': s.clusterLabel,
         'Jarak ke Centroid': s.jarak_ke_centroid,
@@ -327,8 +327,8 @@ export default function LaporanPage() {
                   <th className="py-3 px-4">Nama Lengkap Siswa</th>
                   <th className="py-3 px-4">Kelas</th>
                   <th className="py-3 px-3 text-right">Rata Harian</th>
-                  <th className="py-3 px-3 text-right">Rata UTS</th>
-                  <th className="py-3 px-3 text-right">Rata UAS</th>
+                  <th className="py-3 px-3 text-right">Rata STS</th>
+                  <th className="py-3 px-3 text-right">Rata ASAS</th>
                   <th className="py-3 px-4 text-right font-bold text-slate-900 bg-slate-100/50">Nilai Akhir</th>
                   <th className="py-3 px-4 text-center">Klaster Prestasi</th>
                   <th className="py-3 px-3 text-right font-mono" title="Jarak Euclidean ke Centroid">Jarak Centroid</th>
@@ -378,10 +378,10 @@ export default function LaporanPage() {
                           {s.nilai_harian.toFixed(1)}
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-600">
-                          {s.nilai_uts.toFixed(1)}
+                          {s.nilai_sts.toFixed(1)}
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-600">
-                          {s.nilai_uas.toFixed(1)}
+                          {s.nilai_asas.toFixed(1)}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-black text-slate-900 bg-slate-50/50">
                           {s.nilai_akhir.toFixed(2)}

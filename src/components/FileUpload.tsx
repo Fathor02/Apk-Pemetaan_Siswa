@@ -100,7 +100,7 @@ export function FileUpload({
             Unggah Berkas Nilai Siswa (CSV / XLSX)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Kolom wajib: <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nis</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nama_lengkap</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">kelas</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">kode_mapel</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nama_mapel</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_harian</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_uts</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_uas</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">semester</code>.
+            Kolom wajib: <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nis</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nama_lengkap</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">kelas</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">kode_mapel</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nama_mapel</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_harian</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_sts</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">nilai_asas</code>, <code className="text-indigo-600 bg-indigo-50 px-1 py-0.5 rounded">semester</code>.
           </p>
         </div>
 
@@ -209,7 +209,7 @@ export function FileUpload({
             </div>
             <div className="hidden sm:flex text-slate-400">|</div>
             <div className="text-[11px] text-slate-500">
-              Formula: <span className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">Nilai Akhir = 30% Harian + 30% UTS + 40% UAS</span>
+              Formula: <span className="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">Nilai Akhir = 30% Harian + 30% STS + 40% ASAS</span>
             </div>
           </div>
 

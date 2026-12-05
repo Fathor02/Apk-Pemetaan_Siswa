@@ -95,8 +95,8 @@ export default function AdminDataPage() {
         kode_mapel: m.kode_mapel,
         nama_mapel: m.nama_mapel,
         nilai_harian: m.nilai_harian,
-        nilai_uts: m.nilai_uts,
-        nilai_uas: m.nilai_uas,
+        nilai_sts: m.nilai_sts,
+        nilai_asas: m.nilai_asas,
         semester: 1,
       })),
     });
@@ -364,8 +364,8 @@ export default function AdminDataPage() {
                     {(
                       [
                         ['nilai_harian', 'Harian'],
-                        ['nilai_uts', 'UTS'],
-                        ['nilai_uas', 'UAS'],
+                        ['nilai_sts', 'STS'],
+                        ['nilai_asas', 'ASAS'],
                       ] as const
                     ).map(([field, label]) => (
                       <div key={field}>
@@ -389,10 +389,10 @@ export default function AdminDataPage() {
                     ))}
                   </div>
                   <p className="text-[10px] text-slate-400 mt-2 font-mono">
-                    Nilai Akhir = 0.3×{row.nilai_harian.toFixed(1)} + 0.3×{row.nilai_uts.toFixed(1)} + 0.4×
-                    {row.nilai_uas.toFixed(1)} ={' '}
+                    Nilai Akhir = 0.3×{row.nilai_harian.toFixed(1)} + 0.3×{row.nilai_sts.toFixed(1)} + 0.4×
+                    {row.nilai_asas.toFixed(1)} ={' '}
                     <b className="text-indigo-600 dark:text-indigo-300">
-                      {(0.3 * row.nilai_harian + 0.3 * row.nilai_uts + 0.4 * row.nilai_uas).toFixed(2)}
+                      {(0.3 * row.nilai_harian + 0.3 * row.nilai_sts + 0.4 * row.nilai_asas).toFixed(2)}
                     </b>
                   </p>
                 </div>

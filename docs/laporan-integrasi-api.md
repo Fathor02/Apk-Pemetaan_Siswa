@@ -3,7 +3,7 @@
 | Item | Keterangan |
 | :--- | :--- |
 | Fitur | **Integrasi API internal (REST API) untuk eksekusi K-Means & Silhouette** |
-| Studi kasus | Pemetaan hasil belajar siswa berdasarkan nilai Harian, UTS, dan UAS |
+| Studi kasus | Pemetaan hasil belajar siswa berdasarkan nilai Harian, STS, dan ASAS |
 | Repository | https://github.com/Fathor02/Apk-Pemetaan_Siswa |
 | Deployment | https://pemetaansiswa-ten.vercel.app |
 | Versi API | 1.0.0 |
@@ -99,7 +99,7 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
       "mode": "3D",
       "k": 3,
       "nInit": 5,
-      "nilaiAkhirWeights": { "harian": 0.3, "uts": 0.3, "uas": 0.4 },
+      "nilaiAkhirWeights": { "harian": 0.3, "sts": 0.3, "asas": 0.4 },
       "labelOrder": ["Tinggi", "Sedang", "Rendah"]
     },
     "limits": {
@@ -128,13 +128,15 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
 | `records[].kode_mapel` | string | Ya | — | Kode mata pelajaran. |
 | `records[].nama_mapel` | string | Ya | — | Nama mata pelajaran. Alias: `mapel`. |
 | `records[].nilai_harian` | number | Ya | — | 0–100. Alias: `harian`. |
-| `records[].nilai_uts` | number | Ya | — | 0–100. Alias: `uts`. |
-| `records[].nilai_uas` | number | Ya | — | 0–100. Alias: `uas`. |
+| `records[].nilai_sts` | number | Ya | — | 0–100. Alias: `sts`, `nilai_uts`, `uts`. |
+| `records[].nilai_asas` | number | Ya | — | 0–100. Alias: `asas`, `nilai_uas`, `uas`. |
 | `records[].semester` | number | Tidak | `1` | Semester analisis. |
-| `mode` | string | Tidak | `"3D"` | `"3D"` = [Harian, UTS, UAS]; `"1D"` = [Nilai Akhir]. |
+| `mode` | string | Tidak | `"3D"` | `"3D"` = [Harian, STS, ASAS]; `"1D"` = [Nilai Akhir]. |
 | `periode` | string | Tidak | otomatis | Label periode analisis. |
 
-> `nilai_akhir` **tidak perlu dikirim**. API menghitungnya ulang di server dengan bobot `0.3·Harian + 0.3·UTS + 0.4·UAS` untuk mencegah manipulasi nilai dari klien.
+> `nilai_akhir` **tidak perlu dikirim**. API menghitungnya ulang di server dengan bobot `0.3·Harian + 0.3·STS + 0.4·ASAS` untuk mencegah manipulasi nilai dari klien.
+>
+> **Kompatibilitas:** header lama `nilai_uts`/`nilai_uas` (atau `uts`/`uas`) tetap diterima, sehingga berkas CSV/XLSX yang dibuat sebelum perubahan istilah tidak perlu diubah.
 
 **Contoh request**
 ```json
@@ -142,9 +144,9 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
   "mode": "3D",
   "periode": "Semester Ganjil 2026/2027",
   "records": [
-    { "nis": "2026001", "nama_lengkap": "Andi", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 90, "nilai_uts": 88, "nilai_uas": 92, "semester": 1 },
-    { "nis": "2026002", "nama_lengkap": "Budi", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 70, "nilai_uts": 68, "nilai_uas": 72, "semester": 1 },
-    { "nis": "2026003", "nama_lengkap": "Siti", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 50, "nilai_uts": 55, "nilai_uas": 52, "semester": 1 }
+    { "nis": "2026001", "nama_lengkap": "Andi", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 90, "nilai_sts": 88, "nilai_asas": 92, "semester": 1 },
+    { "nis": "2026002", "nama_lengkap": "Budi", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 70, "nilai_sts": 68, "nilai_asas": 72, "semester": 1 },
+    { "nis": "2026003", "nama_lengkap": "Siti", "kelas": "8A", "kode_mapel": "MTK", "nama_mapel": "Matematika", "nilai_harian": 50, "nilai_sts": 55, "nilai_asas": 52, "semester": 1 }
   ]
 }
 ```
@@ -193,9 +195,9 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
     "details": [
       {
         "row": 2,
-        "field": "nilai_uas",
+        "field": "nilai_asas",
         "received": "150",
-        "message": "Baris ke-2: Nilai UAS (150) harus berada di antara 0 - 100."
+        "message": "Baris ke-2: Nilai ASAS (150) harus berada di antara 0 - 100."
       }
     ]
   }
@@ -223,7 +225,7 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
 2. Setiap baris divalidasi oleh `validateAndMapRow()` — nama field dinormalisasi, nilai 0–100 dicek, `nilai_akhir` dihitung ulang di server.
 3. Jika ada baris invalid → response `400` lengkap dengan nomor baris dan field.
 4. `processClustering()` mengagregasi nilai per siswa (bila satu siswa punya beberapa mapel).
-5. Vektor fitur dibentuk: `[Harian, UTS, UAS]` untuk mode `3D` atau `[Nilai Akhir]` untuk `1D`.
+5. Vektor fitur dibentuk: `[Harian, STS, ASAS]` untuk mode `3D` atau `[Nilai Akhir]` untuk `1D`.
 6. K-Means dijalankan dengan K-Means++ dan `nInit=5`; run dengan WCSS terkecil dipilih.
 7. Klaster diurutkan dan diberi label `Tinggi`, `Sedang`, `Rendah` berdasarkan centroid Nilai Akhir berbobot.
 8. Silhouette Coefficient dihitung per siswa dan dirata-ratakan.
@@ -238,7 +240,7 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
 | # | Skenario | Input kunci | Ekspektasi | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Sukses** | 3 siswa, nilai valid | `200`, 3 klaster berlabel Tinggi/Sedang/Rendah, `silhouetteAvg` terisi | LULUS |
-| 2 | **Gagal — nilai di luar rentang** | `nilai_uas: 150` pada baris 2 | `400 VALIDATION_ERROR`, `details[0].field = "nilai_uas"` | LULUS |
+| 2 | **Gagal — nilai di luar rentang** | `nilai_asas: 150` pada baris 2 | `400 VALIDATION_ERROR`, `details[0].field = "nilai_asas"` | LULUS |
 | 3 | **Gagal — data kurang dari 3 siswa** | hanya 2 siswa unik | `400 INSUFFICIENT_DATA`, pesan "kurang dari k=3" | LULUS |
 | 4 | **Gagal — Content-Type salah** | header `text/plain` | `415 UNSUPPORTED_MEDIA_TYPE` | LULUS |
 
@@ -248,21 +250,21 @@ curl https://pemetaansiswa-ten.vercel.app/api/clustering
 ```bash
 curl -i -X POST https://pemetaansiswa-ten.vercel.app/api/clustering \
   -H "Content-Type: application/json" \
-  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_uts":88,"nilai_uas":92},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_uts":68,"nilai_uas":72},{"nis":"2026003","nama_lengkap":"Siti","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":50,"nilai_uts":55,"nilai_uas":52}]}'
+  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_sts":88,"nilai_asas":92},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_sts":68,"nilai_asas":72},{"nis":"2026003","nama_lengkap":"Siti","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":50,"nilai_sts":55,"nilai_asas":52}]}'
 ```
 
 **Skenario 2 — nilai 150 (kondisi gagal)**
 ```bash
 curl -i -X POST https://pemetaansiswa-ten.vercel.app/api/clustering \
   -H "Content-Type: application/json" \
-  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_uts":88,"nilai_uas":150},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_uts":68,"nilai_uas":72},{"nis":"2026003","nama_lengkap":"Siti","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":50,"nilai_uts":55,"nilai_uas":52}]}'
+  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_sts":88,"nilai_asas":150},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_sts":68,"nilai_asas":72},{"nis":"2026003","nama_lengkap":"Siti","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":50,"nilai_sts":55,"nilai_asas":52}]}'
 ```
 
 **Skenario 3 — hanya 2 siswa (kondisi gagal)**
 ```bash
 curl -i -X POST https://pemetaansiswa-ten.vercel.app/api/clustering \
   -H "Content-Type: application/json" \
-  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_uts":88,"nilai_uas":92},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_uts":68,"nilai_uas":72}]}'
+  -d '{"records":[{"nis":"2026001","nama_lengkap":"Andi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":90,"nilai_sts":88,"nilai_asas":92},{"nis":"2026002","nama_lengkap":"Budi","kelas":"8A","kode_mapel":"MTK","nama_mapel":"Matematika","nilai_harian":70,"nilai_sts":68,"nilai_asas":72}]}'
 ```
 
 **Skenario 4 — Content-Type salah (kondisi gagal)**

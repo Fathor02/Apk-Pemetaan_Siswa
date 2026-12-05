@@ -35,7 +35,7 @@ Dokumen ini berisi standar rekayasa perangkat lunak, konvensi kode, dan batasan 
 Secara default, algoritma K-Means konvensional menghasilkan indeks label klaster secara acak tergantung inisialisasi centroid. Dalam aplikasi ini:
 - **Centroid wajib diurutkan pasca-konvergensi** menggunakan fungsi `rankClustersByNilaiAkhir`.
 - Bobot formula perhitungan Nilai Akhir Centroid:
-  $$\text{Nilai Akhir} = (0.3 \times \text{Harian}) + (0.3 \times \text{UTS}) + (0.4 \times \text{UAS})$$
+  $$\text{Nilai Akhir} = (0.3 \times \text{Harian}) + (0.3 \times \text{STS}) + (0.4 \times \text{ASAS})$$
 - **Pemetaan Label:**
   - Centroid dengan Nilai Akhir **TERTINGGI** $\rightarrow$ SELALU berlabel `'Tinggi'`.
   - Centroid dengan Nilai Akhir **MENENGAH** $\rightarrow$ SELALU berlabel `'Sedang'`.
