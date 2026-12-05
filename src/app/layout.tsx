@@ -31,7 +31,14 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="antialiased min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row">
+      <body className="antialiased min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col lg:flex-row relative selection:bg-indigo-500 selection:text-white">
+        {/* Ambient Mesh Backdrop */}
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden no-print" aria-hidden="true">
+          <div className="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-indigo-200/45 dark:bg-indigo-900/25 blur-3xl" />
+          <div className="absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-violet-200/40 dark:bg-violet-900/20 blur-3xl" />
+          <div className="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full bg-emerald-100/50 dark:bg-emerald-950/25 blur-3xl" />
+        </div>
+
         {/* Theme Provider */}
         <ThemeProvider>
           {/* Navigation Sidebar / Header */}

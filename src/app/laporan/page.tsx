@@ -6,6 +6,7 @@ import { getLatestClusteringAction } from '../actions/clustering';
 import { loadSessionResult } from '@/lib/sessionResult';
 import { ClusteringResult, StudentClustered, ClusterCategory } from '@/types';
 import * as XLSX from 'xlsx';
+import Link from 'next/link';
 import {
   FileSpreadsheet,
   Printer,
@@ -16,6 +17,7 @@ import {
   RefreshCw,
   FolderUp,
   AlertTriangle,
+  BrainCircuit,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -224,10 +226,17 @@ export default function LaporanPage() {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
+            <Link
+              href="/analisis"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-indigo-800 transition-colors shadow-2xs"
+            >
+              <BrainCircuit className="w-4 h-4" />
+              <span>Hasil K-Means</span>
+            </Link>
             <button
               type="button"
               onClick={handleExportExcel}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-sm shadow-emerald-200"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-sm shadow-emerald-500/20"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Export to Excel (.xlsx)</span>
@@ -236,9 +245,9 @@ export default function LaporanPage() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 transition-colors shadow-2xs"
             >
-              <Printer className="w-4 h-4 text-slate-600" />
+              <Printer className="w-4 h-4 text-slate-600 dark:text-slate-400" />
               <span>Export PDF / Cetak Laporan</span>
             </button>
           </div>
@@ -248,9 +257,9 @@ export default function LaporanPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* Table Container */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl rounded-2xl border border-white/60 dark:border-white/10 shadow-xl shadow-slate-900/5 overflow-hidden">
           {/* Search & Filter Bar (Hidden on print) */}
-          <div className="no-print p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="no-print p-4 bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -261,13 +270,13 @@ export default function LaporanPage() {
                   setCurrentPage(1);
                 }}
                 placeholder="Cari berdasarkan Nama Siswa, NIS, atau Kelas..."
-                className="w-full pl-9 pr-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                className="w-full pl-9 pr-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
               />
             </div>
 
             {/* Filter Klaster Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto">
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1 mr-1">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
                 <Filter className="w-3.5 h-3.5 text-slate-400" /> Klaster:
               </span>
               {(['ALL', 'Tinggi', 'Sedang', 'Rendah'] as const).map((cat) => (
@@ -281,7 +290,7 @@ export default function LaporanPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     selectedCluster === cat
                       ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {cat === 'ALL' ? 'Semua Klaster' : `Klaster ${cat}`}
@@ -299,7 +308,7 @@ export default function LaporanPage() {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                   onlyAmbiguous
                     ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                    : 'bg-white text-rose-700 hover:bg-rose-50 border-rose-200'
+                    : 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-rose-200 dark:border-rose-800'
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />

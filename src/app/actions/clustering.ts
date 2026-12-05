@@ -53,8 +53,9 @@ export async function runClusteringAction(
       }
     }
 
-    // Revalidate paths agar dashboard & laporan selalu mutakhir
+    // Revalidate paths agar dashboard, analisis & laporan selalu mutakhir
     revalidatePath('/dashboard');
+    revalidatePath('/analisis');
     revalidatePath('/laporan');
     revalidatePath('/');
 
@@ -130,6 +131,7 @@ export async function resetDataAction(): Promise<{ success: boolean; message: st
 
     const res = await resetAllDatabaseData();
     revalidatePath('/dashboard');
+    revalidatePath('/analisis');
     revalidatePath('/laporan');
     revalidatePath('/');
     return {
