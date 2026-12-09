@@ -1,0 +1,50 @@
+name: CI — Build & Test
+
+# Jalankan otomatis pada push dan pull request ke branch utama.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Environment variable dummy, BUKAN secret asli.
+# Tujuannya agar `next build` bisa berjalan tanpa kredensial produksi.
+# URL sengaja bukan "https://your-project.supabase.co" karena nilai itu
+# dianggap sebagai "belum terkonfigurasi" oleh src/lib/supabase.ts.
+env:
+  NEXT_PUBLIC_SUPABASE_URL: https://dummy-project.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
+  SUPABASE_SERVICE_ROLE_KEY: dummy-service-role-key
+  INTERNAL_API_KEY: dummy-internal-api-key
+  GEMINI_API_KEY: dummy-gemini-api-key
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js v20 (dengan cache npm)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependensi
+        run: npm ci
+
+      - name: Unit test otomatis (Vitest)
+        run: npm test
+
+      - name: Verifikasi silang K-Means vs ml-kmeans
+        run: npm run verify:kmeans
+
+      - name: Verifikasi build produksi
+        run: npm run build
