@@ -32,6 +32,17 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 - Clustering results are stored per `periode_analisis` via delete-then-insert (idempotent; re-running the same period never duplicates rows).
 - Known limitation: DB cache reconstruction always rebuilds results as mode `'3D'`, even if the run was `'1D'`.
 
+## API v1 (`/api/v1/siswa`)
+
+- CRUD siswa untuk integrasi eksternal, dilindungi header `x-api-key` yang dicocokkan dengan `INTERNAL_API_KEY` (lihat `src/lib/apiAuth.ts`, `timingSafeEqual`). Env kosong → `500` (fail-closed), kunci salah → `401`.
+- Handler di `src/app/api/v1/siswa/route.ts` (GET/POST) dan `src/app/api/v1/siswa/[id]/route.ts` (PUT/DELETE). Next 15: `params` adalah `Promise` dan wajib `await`.
+- Data layer `src/lib/apiV1Store.ts` **terpisah dari `db.ts`** — jangan panggil `upsertDataAkademik()` untuk CRUD per-siswa karena fungsi itu menimpa `memoryRecords` yang dipakai halaman Admin.
+- Setiap perubahan memanggil `recomputeClustering()` (baca semua record → `processClustering` → `cacheClusteringResult`). Bila siswa unik < 3, klasterisasi dilewati dan cache `hasil_clustering` dibersihkan.
+- `nilai_akhir` selalu dihitung ulang di server via `calculateNilaiAkhir()`; nilai dari klien tidak pernah dipercaya.
+- Format respons API v1 memakai `{ status: 'success' | 'error' }` (berbeda dari `/api/clustering` yang memakai `{ success, error }`) — jangan diseragamkan tanpa alasan.
+- Uji otomatis: `npm run verify:api` (butuh `npm run dev` aktif; skrip membuat lalu menghapus siswa `TEST-API-V1-001`). Dokumentasi: `docs/api-v1.md`.
+
+
 ## Theming & UI conventions
 
 - Dark mode is class-based (`darkMode: "class"`), theme persisted in `localStorage` key `'educluster-theme'`, with an anti-FOUC inline script in `src/app/layout.tsx`. Every new UI element needs `dark:` variants.

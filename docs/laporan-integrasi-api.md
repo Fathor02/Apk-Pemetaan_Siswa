@@ -333,3 +333,27 @@ npm run verify:kmeans              # verifikasi silang algoritma
 ```
 
 Perubahan pada route API langsung ter-deploy ke Vercel setelah `git push` (auto deploy).
+
+---
+
+## 9. Tambahan: API v1 — CRUD Siswa Terproteksi API Key
+
+Selain endpoint stateless `/api/clustering`, tersedia API v1 untuk manajemen
+data siswa langsung ke database:
+
+| Method | Endpoint | Fungsi |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/siswa?page=1&limit=10` | Daftar siswa + nilai + klaster (pagination) |
+| `POST` | `/api/v1/siswa` | Tambah/perbarui siswa (upsert `nis`) + re-klasterisasi |
+| `PUT` | `/api/v1/siswa/{id}` | Ubah identitas dan/atau nilai siswa |
+| `DELETE` | `/api/v1/siswa/{id}` | Hapus siswa (cascade) + re-klasterisasi |
+
+- Autentikasi: header `x-api-key` dicocokkan dengan `INTERNAL_API_KEY`
+  (`401` bila salah/kosong, `500` bila env belum diatur).
+- Validasi nilai `0–100` per field → `422` dengan detail per field.
+- `nilai_akhir` selalu dihitung ulang server-side (`0.3/0.3/0.4`).
+- Setiap perubahan memicu K-Means + Silhouette ulang bila siswa unik ≥ 3.
+- Uji otomatis: `npm run verify:api` → **39 pemeriksaan lulus** (14 skenario,
+  termasuk kasus gagal 401/422/404).
+- Dokumentasi lengkap: [`docs/api-v1.md`](api-v1.md).
+

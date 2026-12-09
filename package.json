@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "verify:kmeans": "node --import tsx --conditions=react-server scripts/verify-kmeans.mjs"
+    "verify:kmeans": "node --import tsx --conditions=react-server scripts/verify-kmeans.mjs",
+    "verify:api": "node scripts/test-api-v1.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.48.1",
