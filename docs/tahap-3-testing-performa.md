@@ -78,6 +78,16 @@ File: `supabase/optimization_indexes.sql`
 Cara terapkan: **Supabase Dashboard → SQL Editor → New query → tempel → Run**.
 Seluruh perintah memakai `CREATE INDEX IF NOT EXISTS`, aman diulang.
 
+Nama tabel di file ini menggunakan prefix `public.` sehingga tidak bergantung
+pada `search_path` sesi. File juga diawali query pra-cek:
+
+```sql
+SELECT to_regclass('public.siswa'), to_regclass('public.nilai_akademik'),
+       to_regclass('public.hasil_clustering');
+```
+
+Ketiga hasil harus berisi nama tabel, bukan `NULL`.
+
 | Index | Kolom | Tujuan |
 | :--- | :--- | :--- |
 | `idx_siswa_nis` | `siswa(nis)` | Pencarian siswa berdasarkan NIS. Kolom sudah UNIQUE, jadi index ini redundan namun tetap dibuat sesuai instruksi. |
@@ -87,7 +97,34 @@ Seluruh perintah memakai `CREATE INDEX IF NOT EXISTS`, aman diulang.
 
 Dua index `siswa_id` memakai **nama yang sudah ada** di `supabase_schema.sql`,
 sehingga `IF NOT EXISTS` benar-benar idempoten (tidak membuat index ganda).
-Di akhir skrip ada `ANALYZE` agar planner segera memakai index baru.
+Di akhir skrip ada `ANALYZE` agar planner segera memakai index baru, lalu query
+`pg_indexes` untuk memverifikasi keempat index terdaftar.
+
+### Troubleshooting `42P01: relation "siswa" does not exist`
+
+Error ini berarti tabel tidak terlihat di database yang sedang dipakai SQL
+Editor — bukan kesalahan sintaks `CREATE INDEX`. Periksa berurutan:
+
+```sql
+-- 1. Database & schema aktif
+SELECT current_database(), current_schema();
+
+-- 2. Apakah tabel ada, dan di schema apa?
+SELECT table_schema, table_name
+FROM information_schema.tables
+WHERE table_name IN ('siswa','mata_pelajaran','nilai_akademik','hasil_clustering')
+ORDER BY 1, 2;
+```
+
+| Hasil | Penyebab | Solusi |
+| :--- | :--- | :--- |
+| Kosong | Project/branch Supabase salah, atau database pernah di-reset | Pindah ke project dengan URL yang ada di `.env.local` (`...supabase.co`), atau jalankan ulang `supabase_schema.sql` lalu `docs/migrasi-rename-sts-asas.sql`. |
+| Ada, schema `public` | `search_path` sesi berubah, atau SQL Editor tersambung ke database lain dalam project yang sama | File index sudah memakai `public.`, jalankan ulang. Bandingkan `current_database()` dengan project yang dipakai aplikasi. |
+| REST API (`/rest/v1/siswa`) sukses tetapi SQL Editor `42P01` | SQL Editor tidak memakai database/schema yang sama dengan PostgREST | Periksa pemilihan database/connection di Supabase, lalu jalankan ulang file ini. |
+| Ada, schema lain | Tabel dibuat di schema kustom | Sesuaikan prefix `public.` di file SQL dengan schema tersebut. |
+
+Setelah tabel tersedia, jalankan ulang `optimization_indexes.sql`; hasil
+yang diharapkan adalah "Success. No rows returned" pada perintah index.
 
 ---
 
