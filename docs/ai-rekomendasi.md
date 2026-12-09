@@ -193,6 +193,18 @@ npm run verify:ai -- https://pemetaansiswa-ten.vercel.app
 
 Ringkasan: **19 pemeriksaan lulus, 0 gagal** (mode fallback, tanpa kunci).
 
+### Hasil uji produksi (Vercel)
+
+```
+npm run verify:ai -- https://pemetaansiswa-ten.vercel.app
+→ Hasil: 19 lulus, 0 gagal (total 19)
+→ source=fallback, fallback_reason=missing_api_key
+```
+
+Produksi berjalan dalam mode fallback karena `GEMINI_API_KEY` belum didaftarkan
+di environment Vercel. Setelah variabel tersebut diisi dan proyek di-redeploy,
+endpoint otomatis memakai Gemini tanpa perubahan kode.
+
 ### Uji ketahanan (kunci palsu)
 
 Server dijalankan dengan `GEMINI_API_KEY` yang tidak valid:
