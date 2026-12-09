@@ -198,3 +198,19 @@ export function processClustering(
     periodeAnalisis: periode,
   };
 }
+
+/**
+ * Jalur aman untuk pemanggil yang tidak ingin menangani error.
+ * Mengembalikan `null` bila jumlah siswa unik < 3 (k=3 tidak mungkin),
+ * sehingga tidak terjadi error out-of-bounds di algoritma K-Means.
+ *
+ * `processClustering` sengaja tetap melempar error deskriptif agar pipeline
+ * utama (Server Action / API) tidak diam-diam menyimpan hasil kosong.
+ */
+export function processClusteringSafe(
+  records: RawNilaiRecord[],
+  options: ProcessClusteringOptions = {}
+): ClusteringResult | null {
+  if (aggregateBySiswa(records).length < 3) return null;
+  return processClustering(records, options);
+}

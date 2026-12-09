@@ -25,6 +25,8 @@ function vectorKey(vec: number[]): string {
  * Memilih k centroid awal yang berbeda dari data (k-means++ / distinct init)
  */
 function pickDistinctCentroids(points: number[][], k: number): number[][] {
+  if (points.length === 0) return [];
+
   const uniquePool: number[][] = [];
   const seen = new Set<string>();
 
@@ -117,7 +119,9 @@ function assignClusters(points: number[][], centroids: number[][]): { labels: nu
 
 function updateCentroids(points: number[][], labels: number[], oldCentroids: number[][]): number[][] {
   const k = oldCentroids.length;
-  const dim = points[0].length;
+  // Guard: jangan mengakses points[0] bila data kosong.
+  const dim = points[0]?.length ?? 0;
+  if (dim === 0) return oldCentroids.map((c) => c.slice());
   const nextCentroids: number[][] = [];
 
   for (let c = 0; c < k; c++) {
@@ -161,12 +165,47 @@ function hasConverged(c1: number[][], c2: number[][], threshold = 1e-4): boolean
 }
 
 /**
- * Menjalankan algoritma K-Means Clustering
+ * Validasi input sebelum algoritma berjalan.
+ * Melempar error deskriptif lebih baik daripada error out-of-bounds/NaN yang
+ * sulit dilacak (misalnya khi jumlah siswa < k atau ada nilai kosong).
  */
-export function runKMeans(points: number[][], k: number = 3, maxIterations: number = 100): KMeansOutput {
+function validateInput(points: number[][], k: number): void {
+  if (!Array.isArray(points) || points.length === 0) {
+    throw new Error('Data titik kosong. Minimal diperlukan satu titik untuk clustering.');
+  }
+  if (!Number.isInteger(k) || k < 1) {
+    throw new Error(`Nilai k harus bilangan bulat minimal 1. Diterima: ${k}.`);
+  }
   if (points.length < k) {
     throw new Error(`Data tidak mencukupi untuk k=${k}. Ditemukan hanya ${points.length} data.`);
   }
+
+  const dim = points[0].length;
+  if (!Array.isArray(points[0]) || dim === 0) {
+    throw new Error('Setiap titik harus berupa vektor angka yang tidak kosong.');
+  }
+
+  points.forEach((point, idx) => {
+    if (!Array.isArray(point) || point.length !== dim) {
+      throw new Error(
+        `Titik ke-${idx + 1} memiliki dimensi ${point?.length ?? 0}, expected ${dim}.`
+      );
+    }
+    point.forEach((value, d) => {
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        throw new Error(
+          `Nilai titik ke-${idx + 1} dimensi ke-${d + 1} bukan angka valid: ${String(value)}.`
+        );
+      }
+    });
+  });
+}
+
+/**
+ * Menjalankan algoritma K-Means Clustering
+ */
+export function runKMeans(points: number[][], k: number = 3, maxIterations: number = 100): KMeansOutput {
+  validateInput(points, k);
 
   let centroids = pickDistinctCentroids(points, k);
   let { labels, distances } = assignClusters(points, centroids);
@@ -205,10 +244,13 @@ export function runKMeans(points: number[][], k: number = 3, maxIterations: numb
 export function computeWCSS(points: number[][], labels: number[], centroids: number[][]): number {
   let wcss = 0;
   for (let i = 0; i < points.length; i++) {
-    const d = euclideanDistance(points[i], centroids[labels[i]]);
-    wcss += d * d;
+    const centroid = centroids[labels[i]];
+    // Label tanpa centroid tidak boleh menghasilkan NaN / out-of-bounds.
+    if (!centroid) continue;
+    const d = euclideanDistance(points[i], centroid);
+    if (Number.isFinite(d)) wcss += d * d;
   }
-  return wcss;
+  return Number.isFinite(wcss) ? wcss : 0;
 }
 
 /**
@@ -221,9 +263,7 @@ export function runKMeansStable(
   maxIterations: number = 100,
   nInit: number = 5
 ): KMeansOutput & { wcss: number; nInit: number } {
-  if (points.length < k) {
-    throw new Error(`Data tidak mencukupi untuk k=${k}. Ditemukan hanya ${points.length} data.`);
-  }
+  validateInput(points, k);
 
   let best = runKMeans(points, k, maxIterations);
   let bestWCSS = computeWCSS(points, best.labels, best.centroids);

@@ -8,7 +8,9 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 - `npm run build` is the de-facto typecheck (there is no separate typecheck script).
 - `npm run lint` **fails** — ESLint is not installed (not in devDependencies). Do not "fix" this casually or assume lint passes in CI; there is no CI.
 - `npm run verify:kmeans` — cross-validation of our hand-written K-Means/Silhouette against the `ml-kmeans` library on a fixed dataset. Exits 1 on mismatch. It runs `node --import tsx --conditions=react-server scripts/verify-kmeans.mjs`; the `--conditions=react-server` flag is required because the engine modules use `import 'server-only'`. Do not run engine modules in plain Node without it.
-- No test framework. The verify script is the only automated correctness check; for manual validation, compare against a hand-computed example.
+- `npm test` — Vitest unit tests in `tests/` (36 checks: nilai/validasi + K-Means/Silhouette edge cases). `vitest.config.ts` sets **both** `resolve.conditions` and `ssr.resolve.conditions` to `['react-server']`; without the SSR one, `import 'server-only'` throws. Pin `vitest@^3.2.7` — v5 requires `@types/node` ≥22 while this repo uses `^20`.
+- `npm run benchmark` — parallel load probe for `GET /api/v1/siswa` (`scripts/benchmark.mjs`); args: `[total] [concurrency] [baseURL]`, defaults `30 10 http://localhost:3000`. Needs a running server and `INTERNAL_API_KEY`. Docs: `docs/tahap-3-testing-performa.md`.
+- Gate before push: `npm test` + `npx tsc --noEmit` + `npm run build` + `npm run verify:kmeans`.
 
 ## Server/client boundary (hard rule — build breaks if violated)
 
@@ -21,6 +23,7 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 - Cluster labels are assigned post-convergence by `rankClustersByNilaiAkhir` using weighted centroid score `0.3·Harian + 0.3·STS + 0.4·ASAS`. Highest → `'Tinggi'`, middle → `'Sedang'`, lowest → `'Rendah'`. `clusterEngine.ts` asserts Tinggi ≥ Sedang ≥ Rendah and throws if violated.
 - Always run K-Means through `runKMeansStable` (multi-restart, n_init ≥ 5, picks min WCSS). Raw `runKMeans` is nondeterministic (K-Means++ init uses `Math.random`) and must not be called directly from the engine path.
 - Input validation: Nilai Akhir formula is the same 0.3/0.3/0.4 weighting, computed in `src/lib/parser.ts` during CSV/XLSX parsing.
+- Edge cases: `computeSilhouette` returns 0 (never `NaN`) for <3 points or all-identical values; `runKMeans`/`runKMeansStable` validate inputs before indexing. `processClusteringSafe()` in `clusterEngine.ts` returns `null` for <3 unique students; `processClustering()` still throws a descriptive error — do not silently return empty results from the main pipeline.
 
 ## Persistence quirks
 

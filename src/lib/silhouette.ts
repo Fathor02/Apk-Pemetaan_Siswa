@@ -20,16 +20,25 @@ export interface SilhouetteOutput {
 
 export function computeSilhouette(points: number[][], labels: number[]): SilhouetteOutput {
   const n = points.length;
-  if (n < 2) {
+
+  // Defensive guard: k=3 butuh minimal 3 titik. Kembalikan nilai nol yang
+  // valid daripada membiarkan pembagian dengan 0 / akses indeks di luar rentang.
+  if (n < 3) {
     return {
       samples: points.map(() => ({ a: 0, b: 0, s: 0 })),
       average: 0,
       interpretation: {
         status: 'Buruk',
-        description: 'Data kurang dari 2 titik, koefisien tidak dapat dievaluasi.',
+        description: 'Data kurang dari 3 titik, koefisien tidak dapat dievaluasi (minimal k=3).',
         color: '#ef4444',
       },
     };
+  }
+
+  if (labels.length !== n) {
+    throw new Error(
+      `Jumlah label (${labels.length}) tidak sama dengan jumlah titik (${n}).`
+    );
   }
 
   // Kelompokkan indeks per klaster
@@ -83,17 +92,25 @@ export function computeSilhouette(points: number[][], labels: number[]): Silhoue
     }
 
     // 3. Hitung s(i)
+    // Bila max(a, b) === 0 (misal semua nilai siswa identik), pembagian akan
+    // menghasilkan NaN. Karena s(i) didefinisikan 0 pada kasus tersebut,
+    // biarkan nilai awal 0 dan lewati pembagian secara eksplisit.
     let s = 0;
     const maxAB = Math.max(a, b);
     if (maxAB > 0) {
       s = (b - a) / maxAB;
+      if (!Number.isFinite(s)) s = 0;
+      s = Math.max(-1, Math.min(1, s)); // koefisien Silhouette harus di [-1, 1]
     }
 
     samples.push({ a, b, s });
   }
 
   const totalS = samples.reduce((acc, curr) => acc + curr.s, 0);
-  const average = totalS / n;
+  const averageRaw = totalS / n;
+  const average = Number.isFinite(averageRaw)
+    ? Math.max(-1, Math.min(1, averageRaw))
+    : 0;
 
   // Interpretasi Standar (Kaufman & Rousseeuw)
   let status: 'Sangat Baik' | 'Baik' | 'Cukup' | 'Buruk' = 'Baik';

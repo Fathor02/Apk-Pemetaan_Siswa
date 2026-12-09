@@ -131,3 +131,24 @@ CREATE INDEX IF NOT EXISTS idx_hasil_siswa_id ON hasil_clustering(siswa_id);
    npm run verify:kmeans
    ```
    Output yang diharapkan: `LULUS — implementasi identik dengan ml-kmeans`. Library pembanding hanya terpasang sebagai `devDependency`, tidak dipakai di runtime aplikasi.
+
+ 5. **Unit Test Otomatis (Vitest)**:
+    ```bash
+    npm test
+    ```
+    Menguji perhitungan Nilai Akhir, validasi rentang nilai, urutan label klaster,
+    rentang Silhouette, dan edge-case (data < 3 siswa / semua nilai identik).
+
+ 6. **Uji API & Performa** (server harus aktif):
+    ```bash
+    npm run verify:api
+    npm run verify:ai
+    npm run benchmark -- 30 10
+    ```
+    `verify:api` membuat lalu menghapus siswa uji. `benchmark` membaca
+    `INTERNAL_API_KEY` dari `.env.local` dan mencetak rata-rata waktu respons.
+
+ 7. **Optimasi Database (opsional)**:
+    Jalankan `supabase/optimization_indexes.sql` lewat Supabase SQL Editor untuk
+    menambah indeks B-Tree. Detail lengkap ada di
+    [`docs/tahap-3-testing-performa.md`](docs/tahap-3-testing-performa.md).
