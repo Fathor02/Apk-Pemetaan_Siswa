@@ -74,3 +74,50 @@ export interface SupabaseConfigStatus {
   isConfigured: boolean;
   url?: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* Rekomendasi Pembelajaran AI (Gemini)                                */
+/* ------------------------------------------------------------------ */
+
+/** Statistik agregat — satu-satunya data yang boleh dikirim ke AI. */
+export interface AiStatistikPayload {
+  total_siswa: number;
+  jumlah_tinggi: number;
+  jumlah_sedang: number;
+  jumlah_rendah: number;
+  rata_rata_nilai: number;
+  skor_silhouette: number;
+}
+
+export interface AiRekomendasiData {
+  ringkasan_umum: string;
+  rekomendasi_tinggi: string;
+  rekomendasi_sedang: string;
+  rekomendasi_rendah: string;
+  catatan_validasi: string;
+}
+
+export type AiRekomendasiSource = 'gemini' | 'fallback';
+
+export type AiFallbackReason =
+  | 'missing_api_key'
+  | 'timeout'
+  | 'http_error'
+  | 'invalid_json'
+  | 'empty_response'
+  | 'retries_exhausted'
+  | 'network_error';
+
+export interface AiRekomendasiMeta {
+  attempts: number;
+  latency_ms: number;
+  fallback_reason: AiFallbackReason | null;
+}
+
+export interface AiRekomendasiResponse {
+  status: 'success';
+  source: AiRekomendasiSource;
+  model: string | null;
+  meta: AiRekomendasiMeta;
+  data: AiRekomendasiData;
+}

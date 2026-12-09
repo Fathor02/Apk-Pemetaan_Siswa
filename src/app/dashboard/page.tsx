@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { getLatestClusteringAction } from '../actions/clustering';
 import { loadSessionResult } from '@/lib/sessionResult';
 import { ClusteringResult } from '@/types';
+import AiRecommendationCard from '@/components/AiRecommendationCard';
 import {
   FolderUp,
   BrainCircuit,
@@ -110,7 +111,7 @@ export default function DashboardInfoPage() {
   return (
     <div className="flex-1 flex flex-col min-h-screen">
       {/* Top Bar */}
-      <div className="bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 px-6 py-5">
+      <div className="no-print bg-white/75 dark:bg-slate-900/75 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 px-6 py-5">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -149,7 +150,7 @@ export default function DashboardInfoPage() {
         {/* ======================================================== */}
         {/* 1. HERO BANNER (Ramah & Mudah Dipahami) */}
         {/* ======================================================== */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 dark:from-slate-900 dark:via-indigo-950 dark:to-violet-950 text-white p-6 md:p-9 shadow-xl border border-white/20 dark:border-indigo-800/40">
+        <section className="no-print relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 dark:from-slate-900 dark:via-indigo-950 dark:to-violet-950 text-white p-6 md:p-9 shadow-xl border border-white/20 dark:border-indigo-800/40">
           <div className="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/15 dark:bg-indigo-500/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 left-1/4 w-64 h-64 rounded-full bg-emerald-400/20 blur-3xl" />
 
@@ -225,7 +226,7 @@ export default function DashboardInfoPage() {
         {/* 2. STATUS DATA SAAT INI */}
         {/* ======================================================== */}
         {activeResult ? (
-          <section className="bg-emerald-50/80 dark:bg-emerald-950/35 backdrop-blur-xl border border-emerald-200 dark:border-emerald-800/50 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+          <section className="no-print bg-emerald-50/80 dark:bg-emerald-950/35 backdrop-blur-xl border border-emerald-200 dark:border-emerald-800/50 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
@@ -259,7 +260,7 @@ export default function DashboardInfoPage() {
             </div>
           </section>
         ) : (
-          <section className="bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-indigo-200/70 dark:border-indigo-800/40 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+          <section className="no-print bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-indigo-200/70 dark:border-indigo-800/40 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
                 <HelpCircle className="w-6 h-6" />
@@ -287,9 +288,14 @@ export default function DashboardInfoPage() {
         )}
 
         {/* ======================================================== */}
-        {/* 3. CARA MENGGUNAKAN (3 LANGKAH MUDAH) */}
+        {/* 3. REKOMENDASI PEMBELAJARAN AI */}
         {/* ======================================================== */}
-        <section className="bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 rounded-3xl p-6 md:p-7 shadow-xl shadow-slate-900/5 space-y-5">
+        <AiRecommendationCard result={activeResult} />
+
+        {/* ======================================================== */}
+        {/* 4. CARA MENGGUNAKAN (3 LANGKAH MUDAH) */}
+        {/* ======================================================== */}
+        <section className="no-print bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 rounded-3xl p-6 md:p-7 shadow-xl shadow-slate-900/5 space-y-5">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Cara Menggunakan dalam 3 Langkah Mudah
@@ -328,9 +334,9 @@ export default function DashboardInfoPage() {
         </section>
 
         {/* ======================================================== */}
-        {/* 4. ARTI KATEGORI KELOMPOK SISWA */}
+        {/* 5. ARTI KATEGORI KELOMPOK SISWA */}
         {/* ======================================================== */}
-        <section className="space-y-4">
+        <section className="no-print space-y-4">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Arti 3 Kategori Kelompok Siswa
@@ -370,9 +376,9 @@ export default function DashboardInfoPage() {
         </section>
 
         {/* ======================================================== */}
-        {/* 5. PINTASAN MENU UTAMA */}
+        {/* 6. PINTASAN MENU UTAMA */}
         {/* ======================================================== */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <section className="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Link
             href="/"
             className="group bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl border border-white/60 dark:border-white/10 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-4 shadow-md shadow-slate-900/5 flex items-center gap-3.5 transition-all"
@@ -417,7 +423,7 @@ export default function DashboardInfoPage() {
         </section>
       </main>
 
-      <footer className="py-5 border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl text-center text-xs text-slate-400 dark:text-slate-500">
+      <footer className="no-print py-5 border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl text-center text-xs text-slate-400 dark:text-slate-500">
         <p>EduCluster AI &bull; Aplikasi Pemetaan Hasil Belajar Siswa</p>
       </footer>
     </div>

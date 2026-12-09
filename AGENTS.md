@@ -42,6 +42,18 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 - Format respons API v1 memakai `{ status: 'success' | 'error' }` (berbeda dari `/api/clustering` yang memakai `{ success, error }`) — jangan diseragamkan tanpa alasan.
 - Uji otomatis: `npm run verify:api` (butuh `npm run dev` aktif; skrip membuat lalu menghapus siswa `TEST-API-V1-001`). Dokumentasi: `docs/api-v1.md`.
 
+## AI recommendation (`/api/ai/rekomendasi`)
+
+- `POST /api/ai/rekomendasi` memanggil Google Gemini (`src/lib/geminiClient.ts`, model default `gemini-2.5-flash`, bisa di-override `GEMINI_MODEL`). Kunci `GEMINI_API_KEY` **server-only** — jangan pernah pakai prefix `NEXT_PUBLIC_` atau memanggil Gemini dari komponen klien.
+- **Privasi**: hanya 6 angka agregat yang diterima. Payload yang memuat `nis`, `nama_lengkap`, `students`, dsb. ditolak `400` (`validateStatistik` di `src/lib/aiRekomendasi.ts`). Jangan menambahkan field identitas ke payload.
+- **Ketahanan**: timeout 8 detik per percobaan (`AbortController`), retry maksimal 2 kali, lalu fallback rule-based (`source: "fallback"`). Endpoint selalu `200` walau AI gagal; `model` boleh `null` saat kunci kosong.
+- Output AI divalidasi: 5 field wajib (`ringkasan_umum`, `rekomendasi_tinggi`, `rekomendasi_sedang`, `rekomendasi_rendah`, `catatan_validasi`), semuanya string tidak kosong; bila tidak, percobaan diulang.
+- **Rate limit**: 10 permintaan valid/menit per IP (`src/lib/rateLimit.ts`), diterapkan setelah validasi. In-memory per instance — bukan jaminan global.
+- UI: `src/components/AiRecommendationCard.tsx` di Dashboard. Human-in-the-loop wajib: tombol Salin/Cetak `disabled` sampai guru mencentang persetujuan; hasil baru mereset persetujuan.
+- Cetak hanya kartu AI: section Dashboard lain memakai `no-print`, kartu punya header `hidden print:block`. Jangan hapus kelas tersebut saat mengubah layout.
+- Uji: `npm run verify:ai` (19 pemeriksaan). Dokumentasi: `docs/ai-rekomendasi.md`.
+
+
 
 ## Theming & UI conventions
 
