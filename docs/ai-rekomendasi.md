@@ -64,7 +64,7 @@ menyetujui sebelum menyalin/mencetak.
 {
   "status": "success",
   "source": "gemini",
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "meta": { "attempts": 1, "latency_ms": 1420, "fallback_reason": null },
   "data": {
     "ringkasan_umum": "...",
@@ -143,7 +143,7 @@ Batas waktu total: 3 × 8 detik + jeda ≈ 25 detik, di bawah `maxDuration = 30`
 `AiRecommendationCard`:
 
 1. Tombol **Buat Analisis & Rekomendasi AI** (nonaktif bila data < 3 siswa).
-2. Badge sumber: **Dihasilkan oleh Gemini AI** (hijau) atau **Mode Fallback Otomatis** (kuning).
+2. Badge sumber: **Dihasilkan oleh Gemini AI** (hijau) atau **Mode Fallback Otomatis** (kuning). Toast fallback menyebut alasan spesifik dari `meta.fallback_reason` (kunci belum diatur, model tidak tersedia, timeout, gangguan jaringan, atau JSON tidak valid), bukan pesan generik.
 3. Lima bagian hasil: Ringkasan Umum, Klaster Tinggi (emerald), Sedang (amber), Rendah (rose), Catatan Validasi.
 4. Status **Perlu Tinjauan Guru** + checkbox persetujuan.
 5. Tombol **Salin** dan **Cetak** hanya aktif setelah disetujui; status berubah
@@ -159,10 +159,16 @@ Batas waktu total: 3 × 8 detik + jeda ≈ 25 detik, di bawah `maxDuration = 30`
 ```env
 # server-only, tanpa prefix NEXT_PUBLIC_
 GEMINI_API_KEY=isi-gemini-api-key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 - Kunci diperoleh dari <https://aistudio.google.com/apikey>.
+- **Model**: default `gemini-3.5-flash-lite`. Model lama `gemini-2.5-flash`
+  sudah tidak tersedia untuk pengguna baru dan membalas **HTTP 404** dari
+  Gemini. Bila `GEMINI_MODEL` di-set ke model lama, endpoint akan fallback
+  (`fallback_reason: "http_error"`, `attempts: 3`). Model pengganti sudah
+  diuji kompatibel dengan `systemInstruction` dan
+  `responseMimeType: application/json` yang dipakai aplikasi.
 - Bila `GEMINI_API_KEY` kosong, aplikasi otomatis memakai fallback (tidak error).
 - Daftarkan juga `GEMINI_API_KEY` di dashboard Vercel untuk mode produksi.
 

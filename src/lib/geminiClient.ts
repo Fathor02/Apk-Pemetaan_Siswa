@@ -12,7 +12,9 @@ import { AiFallbackReason } from '@/types';
  */
 
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+// gemini-2.5-flash sudah tidak tersedia untuk pengguna baru (HTTP 404).
+// Model default yang kompatibel dengan format request ini dan masih punya free tier.
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export const GEMINI_TIMEOUT_MS = 8000;
 export const GEMINI_MAX_ATTEMPTS = 3; // 1 percobaan awal + 2 retry

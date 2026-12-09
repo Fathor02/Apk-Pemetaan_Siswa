@@ -373,7 +373,7 @@ curl -X POST "http://localhost:3000/api/ai/rekomendasi" \
 {
   "status": "success",
   "source": "gemini",
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "meta": { "attempts": 1, "latency_ms": 1420, "fallback_reason": null },
   "data": {
     "ringkasan_umum": "Dari 50 siswa ...",

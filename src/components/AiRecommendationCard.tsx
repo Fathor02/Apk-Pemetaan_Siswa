@@ -48,6 +48,31 @@ function buildStatistik(result: ClusteringResult): AiStatistikPayload {
   };
 }
 
+/** Penjelasan fallback yang spesifik, sesuai alasan dari server. */
+function fallbackDescription(
+  reason: AiRekomendasiResponse['meta']['fallback_reason']
+): string {
+  const suffix =
+    'Rekomendasi disusun dari aturan statis dan tetap perlu ditinjau guru.';
+
+  switch (reason) {
+    case 'missing_api_key':
+      return `Kunci Gemini belum diatur di server. ${suffix}`;
+    case 'http_error':
+      return `Model Gemini tidak tersedia atau menolak permintaan (periksa GEMINI_MODEL). ${suffix}`;
+    case 'timeout':
+      return `Permintaan ke Gemini melebihi batas waktu 8 detik. ${suffix}`;
+    case 'network_error':
+    case 'retries_exhausted':
+      return `Gangguan koneksi ke layanan AI setelah beberapa percobaan. ${suffix}`;
+    case 'invalid_json':
+    case 'empty_response':
+      return `Respons AI tidak dapat dibaca sebagai JSON yang valid. ${suffix}`;
+    default:
+      return `Layanan AI tidak tersedia saat ini. ${suffix}`;
+  }
+}
+
 function buildCopyText(
   response: AiRekomendasiResponse,
   result: ClusteringResult,
@@ -129,8 +154,7 @@ export default function AiRecommendationCard({ result }: AiRecommendationCardPro
         toast.success('Rekomendasi berhasil dibuat oleh Gemini AI');
       } else {
         toast.info('Mode Fallback Otomatis', {
-          description:
-            'Layanan AI tidak tersedia saat ini. Rekomendasi disusun dari aturan statis dan tetap perlu ditinjau guru.',
+          description: fallbackDescription(data.meta.fallback_reason),
         });
       }
     } catch {

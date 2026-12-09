@@ -222,8 +222,15 @@ async function main() {
     let limited = 0;
     let firstLimitedBody = null;
 
-    for (let i = 0; i < 12; i++) {
-      const res = await post(VALID_PAYLOAD, { ip: RATE_LIMIT_IP });
+    // Kirim paralel: dengan GEMINI_API_KEY terisi, satu request bisa memakan
+    // beberapa detik. Jika dijalankan berurutan, 12 request melampaui jendela
+    // 60 detik dan bucket rate limit sudah reset sebelum tes selesai.
+    const responses = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        post(VALID_PAYLOAD, { ip: RATE_LIMIT_IP })
+      )
+    );
+    for (const res of responses) {
       if (res.status === 200) success++;
       if (res.status === 429) {
         limited++;

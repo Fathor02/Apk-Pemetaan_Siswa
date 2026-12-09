@@ -47,7 +47,7 @@ App: education data-mining web app (student score clustering). Docs are in Indon
 
 ## AI recommendation (`/api/ai/rekomendasi`)
 
-- `POST /api/ai/rekomendasi` memanggil Google Gemini (`src/lib/geminiClient.ts`, model default `gemini-2.5-flash`, bisa di-override `GEMINI_MODEL`). Kunci `GEMINI_API_KEY` **server-only** — jangan pernah pakai prefix `NEXT_PUBLIC_` atau memanggil Gemini dari komponen klien.
+- `POST /api/ai/rekomendasi` memanggil Google Gemini via `src/lib/geminiClient.ts`; model default `gemini-3.5-flash-lite`, bisa di-override lewat `GEMINI_MODEL`. Model lama `gemini-2.5-flash` sudah deprecated dan membalas 404. Kunci `GEMINI_API_KEY` **server-only** — jangan pernah pakai prefix `NEXT_PUBLIC_` atau memanggil Gemini dari komponen klien.
 - **Privasi**: hanya 6 angka agregat yang diterima. Payload yang memuat `nis`, `nama_lengkap`, `students`, dsb. ditolak `400` (`validateStatistik` di `src/lib/aiRekomendasi.ts`). Jangan menambahkan field identitas ke payload.
 - **Ketahanan**: timeout 8 detik per percobaan (`AbortController`), retry maksimal 2 kali, lalu fallback rule-based (`source: "fallback"`). Endpoint selalu `200` walau AI gagal; `model` boleh `null` saat kunci kosong.
 - Output AI divalidasi: 5 field wajib (`ringkasan_umum`, `rekomendasi_tinggi`, `rekomendasi_sedang`, `rekomendasi_rendah`, `catatan_validasi`), semuanya string tidak kosong; bila tidak, percobaan diulang.
